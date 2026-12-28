@@ -52,6 +52,7 @@ function renderDossier() {
   const got = Object.values(done).reduce((a, b) => a + b, 0);
   const max = CASES.reduce((a, c2) => a + Calc.maxScore(c2), 0);
   $('caseScore').textContent = Object.keys(done).length ? t('scoreAll', { got: num(got, 0), max: num(max, 0), n: Object.keys(done).length }) : '';
+  showProgress($('caseScore'), CASES.filter((k) => k.id in done).map((k) => [k.title.nl, k.title.en, done[k.id], Calc.maxScore(k)]), true);
 }
 
 // Builds the options of a question. A band question gets its options and its
