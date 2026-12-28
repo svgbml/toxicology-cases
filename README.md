@@ -11,6 +11,14 @@ One file, works offline, Dutch and English.
 **[Download de nieuwste versie](../../releases/latest/download/Toxicology-Cases.html)** —
 opslaan en dubbelklikken. Er is geen installatie.
 
+<!-- screenshots:start -->
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/case-dark.png"><img src="docs/screenshots/case.png" alt="Een oefencase met de laboratoriumuitslag en de eerste vraag" width="1200"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/feedback-dark.png"><img src="docs/screenshots/feedback.png" alt="Het antwoord met de uitleg en de referentiewaarden erbij" width="1200"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/reference-dark.png"><img src="docs/screenshots/reference.png" alt="De naslagtabel met de spiegels van 129 stoffen" width="1200"></picture>
+<!-- screenshots:end -->
+
 ## Wat het doet
 
 - **Cases** — acht verzonnen zaken met een toedracht, een sectiebeeld en een
