@@ -1,0 +1,12 @@
+{
+  "build": "node build.js",
+  "page": "dist/Toxicology-Cases.html",
+  "dark": true,
+  "shots": [
+    { "name": "case", "alt": "Een oefencase met de laboratoriumuitslag en de eerste vraag", "steps": [] },
+    { "name": "feedback", "alt": "Het antwoord met de uitleg en de referentiewaarden erbij",
+      "steps": [{ "click": "#qBody .opt:first-child" }, { "click": "#qCheck" }] },
+    { "name": "reference", "alt": "De naslagtabel met de spiegels van 129 stoffen",
+      "steps": [{ "click": ".tab[data-pane=\"ref\"]" }] }
+  ]
+}

@@ -1,0 +1,163 @@
+/* Toxicologie-oefencases: a case file on a desk.
+   Ink-plum header, paper-coloured dossier, ochre for what needs checking.
+   Numbers are set in a monospaced face, as on a laboratory report. */
+:root { color-scheme:light dark;
+  --ink-900:light-dark(#2a1b2e,#1a1119);
+  --ink-700:#43293f;
+  --page:light-dark(#f7f4ef,#17121a);
+  --paper:light-dark(#fffdf8,#201922);
+  --ink:light-dark(#241c26,#ece6ea);
+  --dim:light-dark(#6a5c6c,#a89ca6);
+  --mist:light-dark(#efe9e3,#241d27);
+  --rule:light-dark(#d8cec6,#3b3040);
+  --ochre:light-dark(#9a5b12,#e2a65a);
+  --ochre-wash:light-dark(#fbeed8,#372613);
+  --plum:light-dark(#6d2f5b,#dba7cb);
+  --act:light-dark(#6d2f5b,#e9bedd);
+  --act-ink:light-dark(#fffdf8,#2a1b2e);
+  --act-2:light-dark(#542246,#f6dcef);
+  --ok:light-dark(#1d6b4f,#79d3ab);
+  --ok-wash:light-dark(#e3f3ec,#132b22);
+  --no:light-dark(#9c2a2a,#f0a0a0);
+  --no-wash:light-dark(#fbe8e6,#331818);
+  --focus:light-dark(#9a5b12,#e2a65a);
+  --head:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --mono:"Cascadia Mono",Consolas,"DejaVu Sans Mono",ui-monospace,monospace }
+:root[data-theme=light] { color-scheme:light }
+:root[data-theme=dark] { color-scheme:dark }
+* { box-sizing:border-box }
+body { margin:0; color:var(--ink); background:var(--page); font:15px/1.6 "Segoe UI",system-ui,sans-serif }
+[hidden] { display:none !important }
+h1, h2, h3, h4 { font-family:var(--head); font-weight:600; margin:0; line-height:1.25; overflow-wrap:anywhere }
+h1 { font-size:1.35rem }
+h2 { font-size:1.3rem }
+h3 { font-size:1.05rem }
+h4 { font-size:.95rem; letter-spacing:.02em; text-transform:uppercase; color:var(--dim); font-family:inherit }
+p { margin:0; max-width:74ch }
+ul, ol { margin:0; padding-left:1.2rem }
+li { max-width:74ch }
+a { color:var(--plum) }
+button, .act, select, input { font:inherit; min-height:44px; padding:.35rem .8rem; border:1px solid var(--rule); border-radius:3px; background:var(--paper); color:var(--ink) }
+button, .act, select { cursor:pointer }
+button:hover { background:var(--mist); border-color:var(--plum) }
+button:disabled { color:var(--dim); background:var(--mist); border-style:dashed; cursor:not-allowed }
+.act { background:var(--act); border-color:var(--act); color:var(--act-ink); font-weight:600 }
+.act:hover { background:var(--act-2); border-color:var(--act-2) }
+:focus-visible { outline:3px solid var(--focus); outline-offset:2px }
+.row { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center }
+.check { display:flex; gap:.5rem; align-items:center; min-height:44px; cursor:pointer }
+.check input { width:1.2rem; height:1.2rem; accent-color:var(--plum) }
+.pick, .search { display:grid; gap:.2rem; font-size:.9rem }
+.pick span, .search span { color:var(--dim) }
+.dim { color:var(--dim) }
+.care { color:var(--ochre); border-left:3px solid var(--ochre); padding-left:.7rem; max-width:74ch }
+.code { font:1.15rem var(--mono); letter-spacing:.08em; color:var(--plum) }
+.away { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+
+/* ---------- header and tabs ---------- */
+#top { background:var(--ink-900); color:#f7f4ef; padding:.9rem clamp(.9rem,3vw,1.6rem);
+  display:flex; flex-wrap:wrap; gap:.8rem 1.5rem; align-items:center; justify-content:space-between }
+.brand { display:flex; gap:.9rem; align-items:center; min-width:0 }
+.sigil { flex:none; width:2.1rem; height:2.1rem; border-radius:50%; border:2px solid var(--ochre);
+  background:radial-gradient(circle at 50% 38%, var(--ochre) 0 22%, transparent 23%),
+             linear-gradient(var(--ochre),var(--ochre)) no-repeat 50% 72%/2px 34% }
+#top h1 { color:#fffdf8 }
+.tagline { font-size:.88rem; color:#cbbcc6; max-width:48ch }
+.tools { display:flex; flex-wrap:wrap; gap:.5rem; align-items:end }
+#top button, #top select { background:transparent; color:#f7f4ef; border-color:#6b5366 }
+#top button:hover, #top select:hover { background:var(--ink-700); border-color:var(--ochre) }
+#top :focus-visible { outline-color:var(--ochre) }
+#top .pick span { color:#cbbcc6 }
+#top option { color:var(--ink); background:var(--paper) }
+
+#tabs { display:flex; flex-wrap:wrap; gap:.15rem; padding:0 clamp(.9rem,3vw,1.6rem); background:var(--ink-900) }
+.tab { border:0; border-radius:3px 3px 0 0; background:transparent; color:#cbbcc6; min-height:40px; padding:.3rem 1rem; font-weight:600 }
+.tab:hover { background:var(--ink-700); color:#fffdf8 }
+.tab.on { background:var(--page); color:var(--ink) }
+#update { display:flex; flex-wrap:wrap; gap:.5rem 1rem; align-items:center; padding:.6rem clamp(.9rem,3vw,1.6rem);
+  background:var(--ochre-wash); border-bottom:1px solid var(--ochre) }
+#update p { flex:1 1 18rem }
+#status { padding:0 clamp(.9rem,3vw,1.6rem); color:var(--dim); overflow-wrap:anywhere }
+#status:empty { display:none }
+
+/* ---------- panes ---------- */
+main { display:block; min-width:0 }
+.pane { padding:1.2rem clamp(.9rem,3vw,1.6rem) 3rem; display:grid; gap:1.2rem; align-content:start; min-width:0;
+  max-width:62rem; margin:0 auto; width:100% }
+article { background:var(--paper); border:1px solid var(--rule); border-radius:4px;
+  padding:1.1rem clamp(.9rem,2.5vw,1.4rem); display:grid; gap:.8rem; min-width:0 }
+#caseBar { display:flex; flex-wrap:wrap; gap:.6rem 1.5rem; align-items:end; justify-content:space-between }
+
+/* the case file itself gets a stitched left edge */
+#dossier { border-left:4px solid var(--plum) }
+#dossier .meta { display:grid; gap:.9rem; grid-template-columns:1fr }
+#dossier .meta h3 { font-size:.8rem; letter-spacing:.06em; text-transform:uppercase; color:var(--dim); font-family:inherit }
+@media (min-width:700px) { #dossier .meta { grid-template-columns:1fr 1fr } #dossier .meta div:last-child { grid-column:1/-1 } }
+
+.scroll { overflow-x:auto }
+table { border-collapse:collapse; width:100% }
+th, td { text-align:left; padding:.4rem .9rem .4rem 0; vertical-align:top; font-weight:400 }
+thead th { font-weight:600; white-space:nowrap; font-size:.85rem; letter-spacing:.03em; text-transform:uppercase; color:var(--dim) }
+tbody tr { border-top:1px solid var(--rule) }
+tbody th { font-weight:600 }
+.n { text-align:right; font-family:var(--mono); font-variant-numeric:tabular-nums; white-space:nowrap }
+thead .n { font-family:inherit }
+#findings .v { font-weight:600 }
+#refTable tbody tr:hover { background:var(--mist) }
+
+/* ---------- questions ---------- */
+#quiz { border-left:4px solid var(--ochre) }
+.opt { display:flex; gap:.6rem; align-items:start; padding:.5rem .6rem; border:1px solid var(--rule);
+  border-radius:3px; cursor:pointer; background:var(--page) }
+.opt:hover { border-color:var(--plum); background:var(--mist) }
+.opt input { flex:none; width:1.2rem; height:1.2rem; margin-top:.15rem; min-height:0; accent-color:var(--plum) }
+.opt:has(input:checked) { border-color:var(--plum); background:var(--mist) }
+#qBody { display:grid; gap:.4rem }
+.answer { display:flex; gap:.5rem; align-items:center }
+.answer input { max-width:12rem; font-family:var(--mono) }
+#qFeedback { display:grid; gap:.6rem; padding:.9rem 1rem; border-radius:3px; border:1px solid var(--rule) }
+#qFeedback.good { background:var(--ok-wash); border-color:var(--ok) }
+#qFeedback.bad { background:var(--no-wash); border-color:var(--no) }
+.mark { font-weight:700 }
+#qFeedback.good > .mark { color:var(--ok) }
+#qFeedback.bad > .mark { color:var(--no) }
+.mark.good { color:var(--ok) }
+.mark.bad { color:var(--no) }
+.follow { display:grid; gap:.4rem; margin-top:.4rem; padding-top:.8rem; border-top:1px dashed var(--rule) }
+.refbox { background:var(--paper); border:1px solid var(--rule); border-radius:3px; padding:.6rem .8rem }
+.refbox dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(7rem,1fr)); gap:.4rem .9rem; margin:.4rem 0 0 }
+.refbox dt { font-size:.78rem; letter-spacing:.03em; text-transform:uppercase; color:var(--dim) }
+.refbox dd { margin:0; font-family:var(--mono) }
+
+/* ---------- calculators ---------- */
+.fields { display:grid; gap:.7rem; grid-template-columns:repeat(auto-fit,minmax(11rem,1fr)) }
+.fields label { display:grid; gap:.2rem; font-size:.9rem }
+.fields span { color:var(--dim) }
+.fields input, .fields select { font-family:var(--mono) }
+.out { font-size:1.05rem }
+.out strong { font-family:var(--mono); font-size:1.2rem; color:var(--plum) }
+#hCurve svg { width:100%; height:auto; max-height:160px; color:var(--plum);
+  background:var(--mist); border:1px solid var(--rule); border-radius:3px }
+#hCurve:empty { display:none }
+
+/* ---------- dialog ---------- */
+dialog { border:0; border-radius:4px; padding:1.5rem; max-width:min(44rem,92vw); color:var(--ink); background:var(--paper) }
+dialog::backdrop { background:rgba(26,17,25,.72) }
+dialog h3 { font-size:1.05rem; margin:1rem 0 .3rem }
+dialog form { margin-top:1rem }
+#sourceList li { margin-bottom:.9rem }
+
+@media print {
+  #top, #tabs, #update, button, .tools { display:none !important }
+  .pane { max-width:none } article { border:0; break-inside:avoid }
+}
+
+/* On a phone the laboratory report becomes a block per finding, so that the
+   result stays in view instead of being pushed off the side. */
+@media (max-width:560px) {
+  #findings thead { display:none }
+  #findings tbody tr { display:grid; gap:.1rem; padding:.55rem 0 }
+  #findings th, #findings td { padding:0 }
+  #findings td { color:var(--dim); font-size:.92rem }
+  #findings .n { text-align:left; white-space:normal; color:var(--ink); font-size:1rem }
+}

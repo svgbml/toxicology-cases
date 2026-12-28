@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- CSP -->
+<title>Toxicologie-oefencases</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+  <div class="brand">
+    <span class="sigil" aria-hidden="true"></span>
+    <div>
+      <h1 data-t="app"></h1>
+      <p class="tagline" data-t="tagline"></p>
+    </div>
+  </div>
+  <div class="tools">
+    <label class="pick"><span data-t="theme"></span><select id="theme"></select></label>
+    <button type="button" id="help" data-t="help"></button>
+    <button type="button" id="lang"></button>
+    <button type="button" id="clear" data-t="clear"></button>
+  </div>
+</header>
+
+<nav id="tabs" aria-label="secties">
+  <button type="button" class="tab on" data-pane="cases" data-t="tabCases"></button>
+  <button type="button" class="tab" data-pane="calc" data-t="tabCalc"></button>
+  <button type="button" class="tab" data-pane="ref" data-t="tabRef"></button>
+  <button type="button" class="tab" data-pane="notes" data-t="tabNotes"></button>
+  <button type="button" class="tab" data-pane="sources" data-t="tabSources"></button>
+</nav>
+
+<div id="update" role="status" hidden>
+  <p id="updateText"></p>
+  <button type="button" id="updateInstall" class="act" data-t="updateInstall"></button>
+  <button type="button" id="updateLater" data-t="updateLater"></button>
+</div>
+<p id="status" role="status"></p>
+
+<main>
+  <!-- ------------------------------------------------ cases -->
+  <section id="pane-cases" class="pane">
+    <div id="caseBar">
+      <label class="pick"><span data-t="casePick"></span><select id="casePick"></select></label>
+      <p id="caseScore" class="dim"></p>
+    </div>
+
+    <article id="dossier">
+      <h2 id="caseTitle"></h2>
+      <div class="meta">
+        <div><h3 data-t="history"></h3><p id="caseHistory"></p></div>
+        <div><h3 data-t="autopsy"></h3><p id="caseAutopsy"></p></div>
+        <div><h3 data-t="pmiLabel"></h3><p id="casePmi"></p></div>
+      </div>
+      <h3 data-t="report"></h3>
+      <div class="scroll"><table id="findings">
+        <thead><tr><th data-t="analyte"></th><th data-t="matrix"></th><th class="n" data-t="result"></th></tr></thead>
+        <tbody id="findingRows"></tbody>
+      </table></div>
+    </article>
+
+    <article id="quiz">
+      <p id="qCount" class="dim"></p>
+      <h3 id="qText"></h3>
+      <div id="qBody"></div>
+      <p id="qHint" class="dim" hidden></p>
+      <div id="qFeedback" hidden></div>
+      <div class="row">
+        <button type="button" id="qCheck" class="act" data-t="check"></button>
+        <button type="button" id="qNext" data-t="next" hidden></button>
+      </div>
+    </article>
+
+    <article id="caseEnd" hidden>
+      <h3 data-t="caseDone"></h3>
+      <p id="endScore"></p>
+      <p id="endCode" class="code"></p>
+      <h4 data-t="lesson"></h4>
+      <p id="endLesson"></p>
+      <h4 data-t="caseSources"></h4>
+      <ul id="endSources"></ul>
+      <div class="row">
+        <button type="button" id="endNext" class="act" data-t="nextCase"></button>
+        <button type="button" id="endAgain" data-t="restart"></button>
+      </div>
+    </article>
+  </section>
+
+  <!-- ------------------------------------------------ calculators -->
+  <section id="pane-calc" class="pane" hidden>
+    <article>
+      <h2 data-t="calcHalf"></h2>
+      <p data-t="calcHalfIntro"></p>
+      <div class="fields">
+        <label><span data-t="measured"></span><input type="number" id="hMeas" step="any" min="0" value="42"></label>
+        <label><span data-t="elapsed"></span><input type="number" id="hTime" step="any" min="0" value="30"></label>
+        <label><span data-t="halfLife"></span><input type="number" id="hHalf" step="any" min="0" value="4"></label>
+      </div>
+      <p class="out"><span data-t="backCalc"></span>: <strong id="hOut"></strong> <span id="hHalves" class="dim"></span></p>
+      <div id="hCurve"></div>
+      <h4 data-t="calcHalfWarn"></h4>
+      <ul id="hWarn"></ul>
+    </article>
+
+    <article>
+      <h2 data-t="calcRatio"></h2>
+      <p data-t="calcRatioIntro"></p>
+      <div class="fields">
+        <label><span data-t="central"></span><input type="number" id="rHeart" step="any" min="0" value="28"></label>
+        <label><span data-t="periph"></span><input type="number" id="rFem" step="any" min="0" value="9.5"></label>
+        <label><span data-t="liverC"></span><input type="number" id="rLiver" step="any" min="0" value="210"></label>
+      </div>
+      <p class="out"><span data-t="cpRatio"></span>: <strong id="rCp"></strong> <span id="rCpWhy" class="dim"></span></p>
+      <p class="out"><span data-t="lpRatio"></span>: <strong id="rLp"></strong> <span id="rLpWhy" class="dim"></span></p>
+      <p class="care" data-t="ratioCare"></p>
+    </article>
+
+    <article>
+      <h2 data-t="calcUnits"></h2>
+      <p data-t="calcUnitsIntro"></p>
+      <div class="fields">
+        <label><span data-t="value"></span><input type="number" id="uVal" step="any" value="0.009"></label>
+        <label><span data-t="from"></span><select id="uFrom"></select></label>
+        <label><span data-t="to"></span><select id="uTo"></select></label>
+      </div>
+      <p class="out"><strong id="uOut"></strong></p>
+    </article>
+  </section>
+
+  <!-- ------------------------------------------------ reference table -->
+  <section id="pane-ref" class="pane" hidden>
+    <article>
+      <h2 id="refTitle"></h2>
+      <p id="refIntro"></p>
+      <label class="search"><span data-t="analyte"></span><input type="search" id="refFind" autocomplete="off"></label>
+      <div class="scroll"><table id="refTable">
+        <thead><tr>
+          <th data-t="analyte"></th><th class="n">n</th><th class="n">LOQ</th>
+          <th class="n" id="thMedian"></th><th class="n">p90</th><th class="n">p95</th><th class="n">p97,5</th>
+          <th class="n" id="thTher"></th><th class="n" id="thFatal"></th><th class="n" id="thRel"></th>
+        </tr></thead>
+        <tbody id="refRows"></tbody>
+      </table></div>
+      <p class="care" id="refCare"></p>
+    </article>
+  </section>
+
+  <!-- ------------------------------------------------ notes -->
+  <section id="pane-notes" class="pane" hidden>
+    <article>
+      <h2 data-t="notesTitle"></h2>
+      <div id="notes"></div>
+    </article>
+  </section>
+
+  <!-- ------------------------------------------------ sources -->
+  <section id="pane-sources" class="pane" hidden>
+    <article>
+      <h2 data-t="tabSources"></h2>
+      <p data-t="sourcesIntro"></p>
+      <ol id="sourceList"></ol>
+    </article>
+  </section>
+</main>
+
+<!-- This tool reads no files. The two elements below are here because kit.js
+     looks them up; they stay empty and out of sight. -->
+<label class="away"><input type="file" id="files" hidden></label>
+<div id="hint" hidden data-t="release"></div>
+
+<dialog id="about" aria-labelledby="aboutTitle">
+  <h2 id="aboutTitle" data-t="help"></h2>
+  <h3 data-t="limitsTitle"></h3><ul id="limits"></ul>
+  <h3 data-t="networkTitle"></h3><p id="network"></p>
+  <div id="updates">
+    <h3 data-t="updateTitle"></h3>
+    <label class="check"><input type="checkbox" id="updateAuto"><span data-t="updateAuto"></span></label>
+    <div class="row"><button type="button" id="updateCheck" data-t="updateCheck"></button><a id="updatePage" target="_blank" rel="noreferrer" data-t="updatePage"></a></div>
+    <p id="updateState" role="status"></p>
+  </div>
+  <form method="dialog"><button class="act" data-t="close"></button></form>
+</dialog>
+
+<script src="tool.js"></script>
+<script src="kit-text.js"></script>
+<script src="kit.js"></script>
+<script src="data.js"></script>
+<script src="sources.js"></script>
+<script src="cases.js"></script>
+<script src="calc.js"></script>
+<script src="text.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
