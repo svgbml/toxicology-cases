@@ -1,0 +1,1992 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://raw.githubusercontent.com/svgbml/toxicology-cases/program/; form-action 'none'; base-uri 'none'">
+<title>Toxicologie-oefencases</title>
+<link rel="icon" href="data:,">
+<style>
+/* Toxicologie-oefencases: a case file on a desk.
+   Ink-plum header, paper-coloured dossier, ochre for what needs checking.
+   Numbers are set in a monospaced face, as on a laboratory report. */
+:root { color-scheme:light dark;
+  --ink-900:light-dark(#2a1b2e,#1a1119);
+  --ink-700:#43293f;
+  --page:light-dark(#f7f4ef,#17121a);
+  --paper:light-dark(#fffdf8,#201922);
+  --ink:light-dark(#241c26,#ece6ea);
+  --dim:light-dark(#6a5c6c,#a89ca6);
+  --mist:light-dark(#efe9e3,#241d27);
+  --rule:light-dark(#d8cec6,#3b3040);
+  --ochre:light-dark(#9a5b12,#e2a65a);
+  --ochre-wash:light-dark(#fbeed8,#372613);
+  --plum:light-dark(#6d2f5b,#dba7cb);
+  --act:light-dark(#6d2f5b,#e9bedd);
+  --act-ink:light-dark(#fffdf8,#2a1b2e);
+  --act-2:light-dark(#542246,#f6dcef);
+  --ok:light-dark(#1d6b4f,#79d3ab);
+  --ok-wash:light-dark(#e3f3ec,#132b22);
+  --no:light-dark(#9c2a2a,#f0a0a0);
+  --no-wash:light-dark(#fbe8e6,#331818);
+  --focus:light-dark(#9a5b12,#e2a65a);
+  --head:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --mono:"Cascadia Mono",Consolas,"DejaVu Sans Mono",ui-monospace,monospace }
+:root[data-theme=light] { color-scheme:light }
+:root[data-theme=dark] { color-scheme:dark }
+* { box-sizing:border-box }
+body { margin:0; color:var(--ink); background:var(--page); font:15px/1.6 "Segoe UI",system-ui,sans-serif }
+[hidden] { display:none !important }
+h1, h2, h3, h4 { font-family:var(--head); font-weight:600; margin:0; line-height:1.25; overflow-wrap:anywhere }
+h1 { font-size:1.35rem }
+h2 { font-size:1.3rem }
+h3 { font-size:1.05rem }
+h4 { font-size:.95rem; letter-spacing:.02em; text-transform:uppercase; color:var(--dim); font-family:inherit }
+p { margin:0; max-width:74ch }
+ul, ol { margin:0; padding-left:1.2rem }
+li { max-width:74ch }
+a { color:var(--plum) }
+button, .act, select, input { font:inherit; min-height:44px; padding:.35rem .8rem; border:1px solid var(--rule); border-radius:3px; background:var(--paper); color:var(--ink) }
+button, .act, select { cursor:pointer }
+button:hover { background:var(--mist); border-color:var(--plum) }
+button:disabled { color:var(--dim); background:var(--mist); border-style:dashed; cursor:not-allowed }
+.act { background:var(--act); border-color:var(--act); color:var(--act-ink); font-weight:600 }
+.act:hover { background:var(--act-2); border-color:var(--act-2) }
+:focus-visible { outline:3px solid var(--focus); outline-offset:2px }
+.row { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center }
+.check { display:flex; gap:.5rem; align-items:center; min-height:44px; cursor:pointer }
+.check input { width:1.2rem; height:1.2rem; accent-color:var(--plum) }
+.pick, .search { display:grid; gap:.2rem; font-size:.9rem }
+.pick span, .search span { color:var(--dim) }
+.dim { color:var(--dim) }
+.care { color:var(--ochre); border-left:3px solid var(--ochre); padding-left:.7rem; max-width:74ch }
+.code { font:1.15rem var(--mono); letter-spacing:.08em; color:var(--plum) }
+.away { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+
+/* ---------- header and tabs ---------- */
+#top { background:var(--ink-900); color:#f7f4ef; padding:.9rem clamp(.9rem,3vw,1.6rem);
+  display:flex; flex-wrap:wrap; gap:.8rem 1.5rem; align-items:center; justify-content:space-between }
+.brand { display:flex; gap:.9rem; align-items:center; min-width:0 }
+.sigil { flex:none; width:2.1rem; height:2.1rem; border-radius:50%; border:2px solid var(--ochre);
+  background:radial-gradient(circle at 50% 38%, var(--ochre) 0 22%, transparent 23%),
+             linear-gradient(var(--ochre),var(--ochre)) no-repeat 50% 72%/2px 34% }
+#top h1 { color:#fffdf8 }
+.tagline { font-size:.88rem; color:#cbbcc6; max-width:48ch }
+.tools { display:flex; flex-wrap:wrap; gap:.5rem; align-items:end }
+#top button, #top select { background:transparent; color:#f7f4ef; border-color:#6b5366 }
+#top button:hover, #top select:hover { background:var(--ink-700); border-color:var(--ochre) }
+#top :focus-visible { outline-color:var(--ochre) }
+#top .pick span { color:#cbbcc6 }
+#top option { color:var(--ink); background:var(--paper) }
+
+#tabs { display:flex; flex-wrap:wrap; gap:.15rem; padding:0 clamp(.9rem,3vw,1.6rem); background:var(--ink-900) }
+.tab { border:0; border-radius:3px 3px 0 0; background:transparent; color:#cbbcc6; min-height:40px; padding:.3rem 1rem; font-weight:600 }
+.tab:hover { background:var(--ink-700); color:#fffdf8 }
+.tab.on { background:var(--page); color:var(--ink) }
+#update { display:flex; flex-wrap:wrap; gap:.5rem 1rem; align-items:center; padding:.6rem clamp(.9rem,3vw,1.6rem);
+  background:var(--ochre-wash); border-bottom:1px solid var(--ochre) }
+#update p { flex:1 1 18rem }
+#status { padding:0 clamp(.9rem,3vw,1.6rem); color:var(--dim); overflow-wrap:anywhere }
+#status:empty { display:none }
+
+/* ---------- panes ---------- */
+main { display:block; min-width:0 }
+.pane { padding:1.2rem clamp(.9rem,3vw,1.6rem) 3rem; display:grid; gap:1.2rem; align-content:start; min-width:0;
+  max-width:62rem; margin:0 auto; width:100% }
+article { background:var(--paper); border:1px solid var(--rule); border-radius:4px;
+  padding:1.1rem clamp(.9rem,2.5vw,1.4rem); display:grid; gap:.8rem; min-width:0 }
+#caseBar { display:flex; flex-wrap:wrap; gap:.6rem 1.5rem; align-items:end; justify-content:space-between }
+
+/* the case file itself gets a stitched left edge */
+#dossier { border-left:4px solid var(--plum) }
+#dossier .meta { display:grid; gap:.9rem; grid-template-columns:1fr }
+#dossier .meta h3 { font-size:.8rem; letter-spacing:.06em; text-transform:uppercase; color:var(--dim); font-family:inherit }
+@media (min-width:700px) { #dossier .meta { grid-template-columns:1fr 1fr } #dossier .meta div:last-child { grid-column:1/-1 } }
+
+.scroll { overflow-x:auto }
+table { border-collapse:collapse; width:100% }
+th, td { text-align:left; padding:.4rem .9rem .4rem 0; vertical-align:top; font-weight:400 }
+thead th { font-weight:600; white-space:nowrap; font-size:.85rem; letter-spacing:.03em; text-transform:uppercase; color:var(--dim) }
+tbody tr { border-top:1px solid var(--rule) }
+tbody th { font-weight:600 }
+.n { text-align:right; font-family:var(--mono); font-variant-numeric:tabular-nums; white-space:nowrap }
+thead .n { font-family:inherit }
+#findings .v { font-weight:600 }
+#refTable tbody tr:hover { background:var(--mist) }
+
+/* ---------- questions ---------- */
+#quiz { border-left:4px solid var(--ochre) }
+.opt { display:flex; gap:.6rem; align-items:start; padding:.5rem .6rem; border:1px solid var(--rule);
+  border-radius:3px; cursor:pointer; background:var(--page) }
+.opt:hover { border-color:var(--plum); background:var(--mist) }
+.opt input { flex:none; width:1.2rem; height:1.2rem; margin-top:.15rem; min-height:0; accent-color:var(--plum) }
+.opt:has(input:checked) { border-color:var(--plum); background:var(--mist) }
+#qBody { display:grid; gap:.4rem }
+.answer { display:flex; gap:.5rem; align-items:center }
+.answer input { max-width:12rem; font-family:var(--mono) }
+#qFeedback { display:grid; gap:.6rem; padding:.9rem 1rem; border-radius:3px; border:1px solid var(--rule) }
+#qFeedback.good { background:var(--ok-wash); border-color:var(--ok) }
+#qFeedback.bad { background:var(--no-wash); border-color:var(--no) }
+.mark { font-weight:700 }
+#qFeedback.good > .mark { color:var(--ok) }
+#qFeedback.bad > .mark { color:var(--no) }
+.mark.good { color:var(--ok) }
+.mark.bad { color:var(--no) }
+.follow { display:grid; gap:.4rem; margin-top:.4rem; padding-top:.8rem; border-top:1px dashed var(--rule) }
+.refbox { background:var(--paper); border:1px solid var(--rule); border-radius:3px; padding:.6rem .8rem }
+.refbox dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(7rem,1fr)); gap:.4rem .9rem; margin:.4rem 0 0 }
+.refbox dt { font-size:.78rem; letter-spacing:.03em; text-transform:uppercase; color:var(--dim) }
+.refbox dd { margin:0; font-family:var(--mono) }
+
+/* ---------- calculators ---------- */
+.fields { display:grid; gap:.7rem; grid-template-columns:repeat(auto-fit,minmax(11rem,1fr)) }
+.fields label { display:grid; gap:.2rem; font-size:.9rem }
+.fields span { color:var(--dim) }
+.fields input, .fields select { font-family:var(--mono) }
+.out { font-size:1.05rem }
+.out strong { font-family:var(--mono); font-size:1.2rem; color:var(--plum) }
+#hCurve svg { width:100%; height:auto; max-height:160px; color:var(--plum);
+  background:var(--mist); border:1px solid var(--rule); border-radius:3px }
+#hCurve:empty { display:none }
+
+/* ---------- dialog ---------- */
+dialog { border:0; border-radius:4px; padding:1.5rem; max-width:min(44rem,92vw); color:var(--ink); background:var(--paper) }
+dialog::backdrop { background:rgba(26,17,25,.72) }
+dialog h3 { font-size:1.05rem; margin:1rem 0 .3rem }
+dialog form { margin-top:1rem }
+#sourceList li { margin-bottom:.9rem }
+
+@media print {
+  #top, #tabs, #update, button, .tools { display:none !important }
+  .pane { max-width:none } article { border:0; break-inside:avoid }
+}
+
+/* On a phone the laboratory report becomes a block per finding, so that the
+   result stays in view instead of being pushed off the side. */
+@media (max-width:560px) {
+  #findings thead { display:none }
+  #findings tbody tr { display:grid; gap:.1rem; padding:.55rem 0 }
+  #findings th, #findings td { padding:0 }
+  #findings td { color:var(--dim); font-size:.92rem }
+  #findings .n { text-align:left; white-space:normal; color:var(--ink); font-size:1rem }
+}
+</style>
+</head>
+<body>
+<header id="top">
+  <div class="brand">
+    <span class="sigil" aria-hidden="true"></span>
+    <div>
+      <h1 data-t="app"></h1>
+      <p class="tagline" data-t="tagline"></p>
+    </div>
+  </div>
+  <div class="tools">
+    <label class="pick"><span data-t="theme"></span><select id="theme"></select></label>
+    <button type="button" id="help" data-t="help"></button>
+    <button type="button" id="lang"></button>
+    <button type="button" id="clear" data-t="clear"></button>
+  </div>
+</header>
+
+<nav id="tabs" aria-label="secties">
+  <button type="button" class="tab on" data-pane="cases" data-t="tabCases"></button>
+  <button type="button" class="tab" data-pane="calc" data-t="tabCalc"></button>
+  <button type="button" class="tab" data-pane="ref" data-t="tabRef"></button>
+  <button type="button" class="tab" data-pane="notes" data-t="tabNotes"></button>
+  <button type="button" class="tab" data-pane="sources" data-t="tabSources"></button>
+</nav>
+
+<div id="update" role="status" hidden>
+  <p id="updateText"></p>
+  <button type="button" id="updateInstall" class="act" data-t="updateInstall"></button>
+  <button type="button" id="updateLater" data-t="updateLater"></button>
+</div>
+<p id="status" role="status"></p>
+
+<main>
+  <!-- ------------------------------------------------ cases -->
+  <section id="pane-cases" class="pane">
+    <div id="caseBar">
+      <label class="pick"><span data-t="casePick"></span><select id="casePick"></select></label>
+      <p id="caseScore" class="dim"></p>
+    </div>
+
+    <article id="dossier">
+      <h2 id="caseTitle"></h2>
+      <div class="meta">
+        <div><h3 data-t="history"></h3><p id="caseHistory"></p></div>
+        <div><h3 data-t="autopsy"></h3><p id="caseAutopsy"></p></div>
+        <div><h3 data-t="pmiLabel"></h3><p id="casePmi"></p></div>
+      </div>
+      <h3 data-t="report"></h3>
+      <div class="scroll"><table id="findings">
+        <thead><tr><th data-t="analyte"></th><th data-t="matrix"></th><th class="n" data-t="result"></th></tr></thead>
+        <tbody id="findingRows"></tbody>
+      </table></div>
+    </article>
+
+    <article id="quiz">
+      <p id="qCount" class="dim"></p>
+      <h3 id="qText"></h3>
+      <div id="qBody"></div>
+      <p id="qHint" class="dim" hidden></p>
+      <div id="qFeedback" hidden></div>
+      <div class="row">
+        <button type="button" id="qCheck" class="act" data-t="check"></button>
+        <button type="button" id="qNext" data-t="next" hidden></button>
+      </div>
+    </article>
+
+    <article id="caseEnd" hidden>
+      <h3 data-t="caseDone"></h3>
+      <p id="endScore"></p>
+      <p id="endCode" class="code"></p>
+      <h4 data-t="lesson"></h4>
+      <p id="endLesson"></p>
+      <h4 data-t="caseSources"></h4>
+      <ul id="endSources"></ul>
+      <div class="row">
+        <button type="button" id="endNext" class="act" data-t="nextCase"></button>
+        <button type="button" id="endAgain" data-t="restart"></button>
+      </div>
+    </article>
+  </section>
+
+  <!-- ------------------------------------------------ calculators -->
+  <section id="pane-calc" class="pane" hidden>
+    <article>
+      <h2 data-t="calcHalf"></h2>
+      <p data-t="calcHalfIntro"></p>
+      <div class="fields">
+        <label><span data-t="measured"></span><input type="number" id="hMeas" step="any" min="0" value="42"></label>
+        <label><span data-t="elapsed"></span><input type="number" id="hTime" step="any" min="0" value="30"></label>
+        <label><span data-t="halfLife"></span><input type="number" id="hHalf" step="any" min="0" value="4"></label>
+      </div>
+      <p class="out"><span data-t="backCalc"></span>: <strong id="hOut"></strong> <span id="hHalves" class="dim"></span></p>
+      <div id="hCurve"></div>
+      <h4 data-t="calcHalfWarn"></h4>
+      <ul id="hWarn"></ul>
+    </article>
+
+    <article>
+      <h2 data-t="calcRatio"></h2>
+      <p data-t="calcRatioIntro"></p>
+      <div class="fields">
+        <label><span data-t="central"></span><input type="number" id="rHeart" step="any" min="0" value="28"></label>
+        <label><span data-t="periph"></span><input type="number" id="rFem" step="any" min="0" value="9.5"></label>
+        <label><span data-t="liverC"></span><input type="number" id="rLiver" step="any" min="0" value="210"></label>
+      </div>
+      <p class="out"><span data-t="cpRatio"></span>: <strong id="rCp"></strong> <span id="rCpWhy" class="dim"></span></p>
+      <p class="out"><span data-t="lpRatio"></span>: <strong id="rLp"></strong> <span id="rLpWhy" class="dim"></span></p>
+      <p class="care" data-t="ratioCare"></p>
+    </article>
+
+    <article>
+      <h2 data-t="calcUnits"></h2>
+      <p data-t="calcUnitsIntro"></p>
+      <div class="fields">
+        <label><span data-t="value"></span><input type="number" id="uVal" step="any" value="0.009"></label>
+        <label><span data-t="from"></span><select id="uFrom"></select></label>
+        <label><span data-t="to"></span><select id="uTo"></select></label>
+      </div>
+      <p class="out"><strong id="uOut"></strong></p>
+    </article>
+  </section>
+
+  <!-- ------------------------------------------------ reference table -->
+  <section id="pane-ref" class="pane" hidden>
+    <article>
+      <h2 id="refTitle"></h2>
+      <p id="refIntro"></p>
+      <label class="search"><span data-t="analyte"></span><input type="search" id="refFind" autocomplete="off"></label>
+      <div class="scroll"><table id="refTable">
+        <thead><tr>
+          <th data-t="analyte"></th><th class="n">n</th><th class="n">LOQ</th>
+          <th class="n" id="thMedian"></th><th class="n">p90</th><th class="n">p95</th><th class="n">p97,5</th>
+          <th class="n" id="thTher"></th><th class="n" id="thFatal"></th><th class="n" id="thRel"></th>
+        </tr></thead>
+        <tbody id="refRows"></tbody>
+      </table></div>
+      <p class="care" id="refCare"></p>
+    </article>
+  </section>
+
+  <!-- ------------------------------------------------ notes -->
+  <section id="pane-notes" class="pane" hidden>
+    <article>
+      <h2 data-t="notesTitle"></h2>
+      <div id="notes"></div>
+    </article>
+  </section>
+
+  <!-- ------------------------------------------------ sources -->
+  <section id="pane-sources" class="pane" hidden>
+    <article>
+      <h2 data-t="tabSources"></h2>
+      <p data-t="sourcesIntro"></p>
+      <ol id="sourceList"></ol>
+    </article>
+  </section>
+</main>
+
+<!-- This tool reads no files. The two elements below are here because kit.js
+     looks them up; they stay empty and out of sight. -->
+<label class="away"><input type="file" id="files" hidden></label>
+<div id="hint" hidden data-t="release"></div>
+
+<dialog id="about" aria-labelledby="aboutTitle">
+  <h2 id="aboutTitle" data-t="help"></h2>
+  <h3 data-t="limitsTitle"></h3><ul id="limits"></ul>
+  <h3 data-t="networkTitle"></h3><p id="network"></p>
+  <div id="updates">
+    <h3 data-t="updateTitle"></h3>
+    <label class="check"><input type="checkbox" id="updateAuto"><span data-t="updateAuto"></span></label>
+    <div class="row"><button type="button" id="updateCheck" data-t="updateCheck"></button><a id="updatePage" target="_blank" rel="noreferrer" data-t="updatePage"></a></div>
+    <p id="updateState" role="status"></p>
+  </div>
+  <form method="dialog"><button class="act" data-t="close"></button></form>
+</dialog>
+
+<script>
+'use strict';
+// Everything that differs per tool and is needed in more than one place.
+const TOOL = {
+  id: 'toxicology-cases',          // name of the repository; also the prefix for everything stored in the browser
+  version: '1.1.0',      // the release gets the same number, with a v in front
+  file: 'Toxicology-Cases.html',      // the finished program in dist/
+  connect: [],  // addresses the tool gets data from; if empty, the browser blocks all internet once a file is open
+};
+if (typeof module !== 'undefined') module.exports = TOOL;
+</script>
+<script>
+'use strict';
+// Texts of the shared parts. The texts of the tool itself are in text.js; a text there with the same name wins.
+globalThis.KIT_TEXT = {
+  nl: {
+    other: 'English', help: 'Uitleg', close: 'Sluiten', clear: 'Leegmaken', release: 'Laat los om te openen', limitsTitle: 'Waar je op moet letten',
+    theme: 'Weergave', theme_system: 'Zoals het apparaat', theme_light: 'Licht', theme_dark: 'Donker',
+    networkTitle: 'Internet', networkSealed: 'Je bestanden blijven op je eigen computer. Zodra je een bestand opent, blokkeert de browser elke verbinding, tot je op Leegmaken klikt.',
+    networkOther: 'Het programma haalt gegevens op bij: {hosts}.', networkUpdates: 'Het gedownloade programma kijkt hoogstens één keer per dag bij GitHub of er een nieuwe versie is.', versionNow: 'Dit is versie {v}.',
+    feedbackTitle: 'Feedback', feedbackOpen: 'Feedback geven op GitHub', feedbackText: 'Opent een bericht op GitHub met alleen de naam en versie van dit programma, je browser en de taal al ingevuld. Je leest het na en verstuurt het zelf. Daarvoor heb je een GitHub-account nodig, en iedereen kan het bericht lezen.',
+    feedbackWhat: '**Wat gaat er mis, of wat mis je?**', feedbackBefore: '**Wat deed je vlak daarvoor?**', feedbackPublic: '_Iedereen kan dit lezen. Zet er geen zaakgegevens, namen of eigen bestanden in._',
+    feedbackLang: 'Nederlands', feedbackFile: 'geopend als bestand', feedbackWeb: 'geopend op een website',
+    progressOpen: 'Naar mijn voortgang', progressText: 'zet deze totalen op één pagina met die van de andere oefentools. Ze blijven in je browser.',
+    updateNew: 'Versie {v} staat klaar; je gebruikt {now}. Klik op Bijwerken en kies dit programmabestand om het te vervangen.',
+    updateInstall: 'Bijwerken', updateLater: 'Later', updateTitle: 'Updates', updateCheck: 'Zoek nu', updateAuto: 'Elke dag automatisch naar updates zoeken', updatePage: 'Alle versies op GitHub',
+    updateBusy: 'Bezig met zoeken.', updateNone: 'Je hebt de nieuwste versie.', updateFail: 'Zoeken lukte niet. Controleer je internetverbinding of probeer het later opnieuw.',
+    updateSealed: 'Er is een bestand open, dus internet is geblokkeerd. Klik eerst op Leegmaken.',
+    updateSaved: 'Versie {v} staat bij je downloads. Open dat bestand; het oude kun je weggooien.', updateWriteFail: 'Vervangen lukte niet. Download versie {v} via Uitleg, Alle versies op GitHub.',
+    updateDone: 'Bijgewerkt naar versie {v}.', updateElsewhere: 'Versie {v} is opgeslagen, maar dit is nog het oude bestand. Open het nieuwe.',
+  },
+  en: {
+    other: 'Nederlands', help: 'Help', close: 'Close', clear: 'Clear', release: 'Release to open', limitsTitle: 'Keep in mind',
+    theme: 'Appearance', theme_system: 'Same as device', theme_light: 'Light', theme_dark: 'Dark',
+    networkTitle: 'Internet', networkSealed: 'Your files stay on your own computer. As soon as you open a file, the browser blocks every connection, until you click Clear.',
+    networkOther: 'The program gets data from: {hosts}.', networkUpdates: 'The downloaded program asks GitHub at most once a day whether there is a new version.', versionNow: 'This is version {v}.',
+    feedbackTitle: 'Feedback', feedbackOpen: 'Give feedback on GitHub', feedbackText: 'Opens a message on GitHub with only the name and version of this program, your browser and the language filled in. You read it and send it yourself. You need a GitHub account for that, and everyone can read the message.',
+    feedbackWhat: '**What goes wrong, or what is missing?**', feedbackBefore: '**What did you do just before that?**', feedbackPublic: '_Everyone can read this. Do not include case data, names or your own files._',
+    feedbackLang: 'English', feedbackFile: 'opened as a file', feedbackWeb: 'opened on a website',
+    progressOpen: 'To my progress', progressText: 'puts these totals on one page with those of the other practice tools. They stay in your browser.',
+    updateNew: 'Version {v} is ready; you are using {now}. Click Update and choose this program file to replace it.',
+    updateInstall: 'Update', updateLater: 'Later', updateTitle: 'Updates', updateCheck: 'Check now', updateAuto: 'Check for updates automatically every day', updatePage: 'All versions on GitHub',
+    updateBusy: 'Checking.', updateNone: 'You have the latest version.', updateFail: 'Checking failed. Check your internet connection or try again later.',
+    updateSealed: 'A file is open, so internet is blocked. Click Clear first.',
+    updateSaved: 'Version {v} is in your downloads. Open that file; you can delete the old one.', updateWriteFail: 'Replacing failed. Download version {v} through Help, All versions on GitHub.',
+    updateDone: 'Updated to version {v}.', updateElsewhere: 'Version {v} is saved, but this is still the old file. Open the new one.',
+  },
+};
+</script>
+<script>
+'use strict';
+// Shared by all tools made from the starter kit: files, tables, language, theme, storage and updates.
+// Keep changes for one tool in app.js, so that this file stays the same everywhere.
+
+// ---------- without a screen (also used by test.js) ----------
+const Kit = {
+  // Reads comma, semicolon or tab separated text, with quotes, into rows of cells.
+  parseCsv(text) {
+    text = text.replace(/^\uFEFF/, '');
+    const first = text.split(/\r?\n/, 1)[0].replace(/"[^"]*"/g, '');
+    const sep = [';', '\t', ','].map((s) => [first.split(s).length, s]).sort((a, b) => b[0] - a[0])[0][1];
+    const rows = [];
+    let row = [], cell = '', quoted = false;
+    const endRow = () => { row.push(cell); if (row.length > 1 || row[0].trim()) rows.push(row); row = []; cell = ''; };
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (quoted) {
+        if (c !== '"') cell += c;
+        else if (text[i + 1] === '"') { cell += '"'; i++; } else quoted = false;
+      } else if (c === '"' && cell === '') quoted = true;
+      else if (c === sep) { row.push(cell); cell = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; endRow(); }
+      else cell += c;
+    }
+    if (cell || row.length) endRow();
+    return rows;
+  },
+  // Dutch Excel expects a semicolon and a decimal comma. Text that Excel would run as a formula gets an apostrophe.
+  toCsv(rows, lang) {
+    const nl = lang === 'nl', sep = nl ? ';' : ',';
+    const cell = (v) => {
+      if (typeof v === 'number') return nl ? String(v).replace('.', ',') : String(v);
+      let s = String(v ?? '');
+      if (/^[=+\-@\t\r]/.test(s) && Kit.number(s) === null) s = `'${s}`;
+      return /[";,\t\r\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
+    };
+    return '\uFEFF' + rows.map((r) => r.map(cell).join(sep)).join('\r\n') + '\r\n';
+  },
+  // '1.234,5', '1,234.5', '12,4' and '1e-3' become numbers; anything else becomes null.
+  // One separator is read as the decimal sign, so '1.234' is 1.234.
+  number(s) {
+    s = String(s).trim().replace(/[\s\u00a0\u202f]/g, '');
+    if (/^[+-]?\d{1,3}(\.\d{3})+,\d+$/.test(s) || /^[+-]?\d{1,3}(\.\d{3}){2,}$/.test(s)) s = s.replaceAll('.', '').replace(',', '.');
+    else if (/^[+-]?\d{1,3}(,\d{3})+\.\d+$/.test(s) || /^[+-]?\d{1,3}(,\d{3}){2,}$/.test(s)) s = s.replaceAll(',', '');
+    else s = s.replace(',', '.');
+    return /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s) ? Number(s) : null;
+  },
+  isNewer(a, b) { // is version a newer than version b?
+    const [x, y] = [a, b].map((v) => v.split('.').map(Number));
+    const i = x.findIndex((n, k) => n !== y[k]);
+    return i >= 0 && x[i] > y[i];
+  },
+};
+globalThis.Kit = Kit;
+
+if (typeof document !== 'undefined') {
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+
+  // ---------- storage ----------
+  // All tools on svgbml.github.io share one storage, so every key starts with the name of the tool.
+  const recall = (key, fallback = null) => { try { return JSON.parse(localStorage.getItem(`${TOOL.id}:${key}`)) ?? fallback; } catch { return fallback; } };
+  const remember = (key, value) => { try { localStorage.setItem(`${TOOL.id}:${key}`, JSON.stringify(value)); return true; } catch { return false; } };
+
+  // ---------- language and theme ----------
+  let lang = recall('lang') || (navigator.language.startsWith('nl') ? 'nl' : 'en');
+  const all = (key) => TEXT[lang][key] ?? KIT_TEXT[lang][key];
+  const t = (key, vars = {}) => all(key).replace(/\{(\w+)\}/g, (_, k) => vars[k]);
+  const num = (n, digits = 2) => (n === null ? '' : n.toLocaleString(lang === 'nl' ? 'nl-NL' : 'en-GB', { maximumFractionDigits: digits }));
+  const themes = ['system', 'light', 'dark'];
+  let theme = recall('theme', 'system');
+  function setTheme() {
+    if (theme === 'system') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = theme;
+    $('theme').value = theme;
+  }
+  function renderText() {
+    document.documentElement.lang = lang;
+    document.title = t('app');
+    document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = t(e.dataset.t); });
+    $('lang').textContent = t('other');
+    $('lang').lang = lang === 'nl' ? 'en' : 'nl';
+    $('limits').replaceChildren(...all('limits').map((x) => el('li', {}, x)));
+    $('network').textContent = [TOOL.connect.length ? t('networkOther', { hosts: TOOL.connect.map((u) => new URL(u).host).join(', ') }) : t('networkSealed'), t('networkUpdates'), t('versionNow', { v: TOOL.version })].join(' ');
+    $('theme').replaceChildren(...themes.map((x) => el('option', { value: x }, t('theme_' + x))));
+    setTheme();
+    renderFeedback();
+    renderUpdate();
+    render(); // in app.js
+  }
+
+  // ---------- files ----------
+  function download(name, content, type = 'text/csv') {
+    const a = el('a', { href: URL.createObjectURL(new Blob([content], { type })), download: name });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  }
+  // UTF-8, or the older Windows encoding that Excel and many instruments still write.
+  async function readText(file) {
+    const bytes = await file.arrayBuffer();
+    try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch { return new TextDecoder('windows-1252').decode(bytes); }
+  }
+  // Calls open(files) for the file button and for files dropped anywhere in the window.
+  function onFiles(open) {
+    let depth = 0;
+    const hint = (on) => { $('hint').hidden = !on; };
+    const hasFiles = (e) => e.dataTransfer?.types.includes('Files');
+    $('files').onchange = async (e) => { const list = [...e.target.files]; e.target.value = ''; if (list.length) { seal(); await open(list); } };
+    addEventListener('dragenter', (e) => { if (!hasFiles(e)) return; e.preventDefault(); depth++; hint(true); });
+    addEventListener('dragleave', () => { if (--depth <= 0) { depth = 0; hint(false); } });
+    addEventListener('dragover', (e) => { if (hasFiles(e)) e.preventDefault(); });
+    addEventListener('drop', async (e) => { if (!hasFiles(e)) return; e.preventDefault(); depth = 0; hint(false); const list = [...e.dataTransfer.files]; if (list.length) { seal(); await open(list); } });
+  }
+
+  // ---------- feedback ----------
+  // Fills in a new issue on GitHub. The person sees it there and sends it. Nothing from the person's files, answers or
+  // screen may go in here: only the name and version of the tool, the browser and the language.
+  function browserName(ua = navigator.userAgent) {
+    const [, name, v] = [['Edge', /Edg\w*\/(\d+)/], ['Opera', /OPR\/(\d+)/], ['Firefox', /(?:Firefox|FxiOS)\/(\d+)/], ['Chrome', /(?:Chrome|CriOS)\/(\d+)/], ['Safari', /Version\/(\d+).*Safari/]]
+      .map(([n, re]) => [re.test(ua), n, ua.match(re)?.[1]]).find(([ok]) => ok) ?? [];
+    const on = [['Android', /Android/], ['iPhone/iPad', /iPhone|iPad/], ['Windows', /Windows/], ['macOS', /Macintosh/], ['Linux', /Linux|CrOS/]].find(([, re]) => re.test(ua))?.[0];
+    return [name ? `${name} ${v}` : '?', on].filter(Boolean).join(', ');
+  }
+  function feedbackUrl() {
+    const facts = [`${TOOL.id} ${TOOL.version}`, browserName(), t('feedbackLang'), t(location.protocol === 'file:' ? 'feedbackFile' : 'feedbackWeb')];
+    const body = `${t('feedbackWhat')}\n\n\n\n${t('feedbackBefore')}\n\n\n\n${t('feedbackPublic')}\n\n---\n${facts.join('\n')}\n`;
+    return `https://github.com/svgbml/${TOOL.id}/issues/new?body=${encodeURIComponent(body)}`;
+  }
+  const feedbackBox = el('div', { id: 'feedback' }); // the kit makes this itself, so index.html needs nothing for it
+  function renderFeedback() {
+    feedbackBox.replaceChildren(el('h3', {}, t('feedbackTitle')), el('p', {}, t('feedbackText')),
+      el('p', {}, el('a', { href: feedbackUrl(), target: '_blank', rel: 'noreferrer' }, t('feedbackOpen'))));
+    if (!feedbackBox.isConnected) $('updates').before(feedbackBox);
+  }
+
+  // ---------- progress of practice tools ----------
+  // Puts a link after an element that opens the page with the results of all practice tools.
+  // parts: [[name nl, name en, right, total], ...] in whole numbers, counted since the results were last cleared.
+  // points: the numbers are points instead of questions. Call it each time the results are drawn; without results it hides.
+  // Leave out a total whose parts are in the list too, or answers count twice. The part after # is not sent to a server.
+  const bothNames = (key) => [TEXT.nl[key], TEXT.en[key]];
+  const progressBox = el('p', { id: 'progressLink' });
+  function showProgress(after, parts, points = false) {
+    const p = parts.filter((x) => x[3] > 0);
+    const code = btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify({ v: 1, t: TOOL.id, k: points ? 'p' : 'n', p }))));
+    const href = `https://svgbml.github.io/#voortgang=${code.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`;
+    progressBox.replaceChildren(el('a', { href, target: '_blank', rel: 'noreferrer' }, t('progressOpen')), ` ${t('progressText')}`);
+    progressBox.hidden = !p.length;
+    if (!progressBox.isConnected) after.after(progressBox);
+  }
+
+  // ---------- updates ----------
+  // The release workflow puts the newest program and latest.json on the branch "program".
+  // Only for the downloaded file: a page on the web is always the newest version.
+  const canUpdate = location.protocol === 'file:';
+  const source = `https://raw.githubusercontent.com/svgbml/${TOOL.id}/program/`;
+  const releases = `https://github.com/svgbml/${TOOL.id}/releases/latest`;
+  let updateState = null, newest = null, later = false, sealed = false; // newest: { version, bytes }, downloaded and checked
+  const get = async (name) => {
+    const r = await fetch(source + name, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(20000) });
+    if (!r.ok) throw new Error(r.status);
+    return r;
+  };
+  function renderUpdate() {
+    const vars = { v: newest?.version, now: TOOL.version };
+    $('update').hidden = !newest || later;
+    $('updateText').textContent = newest ? t(updateState === 'updateSaved' || updateState === 'updateWriteFail' ? updateState : 'updateNew', vars) : '';
+    $('updates').hidden = !canUpdate;
+    $('updateAuto').checked = recall('auto', true);
+    $('updateCheck').disabled = sealed || updateState === 'updateBusy';
+    $('updatePage').href = releases;
+    $('updateState').textContent = sealed && !newest ? t('updateSealed') : updateState ? t(updateState, vars) : '';
+  }
+  async function checkUpdate() {
+    updateState = 'updateBusy';
+    renderUpdate();
+    try {
+      const { version, sha256 } = await (await get('latest.json')).json();
+      if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error('version');
+      remember('newest', version);
+      if (Kit.isNewer(version, TOOL.version)) {
+        const bytes = await (await get(`v${version}.html`)).arrayBuffer();
+        const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map((b) => b.toString(16).padStart(2, '0')).join('');
+        if (hash !== sha256) throw new Error('incomplete download');
+        newest = { version, bytes };
+        later = false;
+        updateState = 'updateNew';
+      } else updateState = 'updateNone';
+    } catch { updateState = 'updateFail'; } // offline, no release yet, or an incomplete download
+    remember('checked', Date.now());
+    renderUpdate();
+  }
+  // Chrome and Edge can replace the program itself; other browsers save the new file as a download.
+  async function installUpdate() {
+    const { version, bytes } = newest;
+    if (!globalThis.showSaveFilePicker) {
+      download(TOOL.file, bytes, 'text/html');
+      updateState = 'updateSaved';
+      return renderUpdate();
+    }
+    try {
+      const own = decodeURIComponent(location.pathname.split('/').pop()) || TOOL.file;
+      const handle = await showSaveFilePicker({ id: 'program', startIn: 'downloads', suggestedName: own, types: [{ accept: { 'text/html': ['.html'] } }] });
+      const out = await handle.createWritable();
+      await out.write(bytes);
+      await out.close();
+      remember('installed', version);
+      location.reload(); // the same file, now with the new version in it
+    } catch (e) {
+      if (e.name === 'AbortError') return; // the person closed the window
+      updateState = 'updateWriteFail';
+      renderUpdate();
+    }
+  }
+  // After this the browser refuses every connection until the page is loaded again.
+  // onFiles calls it; call it yourself when private data comes in another way, such as typing or pasting.
+  function seal() {
+    if (sealed || TOOL.connect.length) return;
+    sealed = true;
+    document.head.append(el('meta', { httpEquiv: 'Content-Security-Policy', content: "connect-src 'none'" }));
+    renderUpdate();
+  }
+
+  // ---------- start ----------
+  // app.js calls this once, after it has defined render().
+  function start() {
+    $('lang').onclick = () => { lang = lang === 'nl' ? 'en' : 'nl'; remember('lang', lang); renderText(); };
+    $('theme').onchange = () => { theme = $('theme').value; remember('theme', theme); setTheme(); };
+    $('help').onclick = () => $('about').showModal();
+    $('clear').onclick = () => location.reload(); // empties everything and allows the update check again
+    $('updateCheck').onclick = checkUpdate;
+    $('updateInstall').onclick = installUpdate;
+    $('updateLater').onclick = () => { later = true; renderUpdate(); };
+    $('updateAuto').onchange = () => remember('auto', $('updateAuto').checked);
+    renderText();
+    const installed = recall('installed'); // set just before the restart after an update
+    if (installed) {
+      remember('installed', null);
+      $('status').textContent = installed === TOOL.version ? t('updateDone', { v: installed }) : t('updateElsewhere', { v: installed });
+      if (installed !== TOOL.version) return;
+    }
+    const known = recall('newest') || TOOL.version;
+    if (canUpdate && recall('auto', true) && (Date.now() - recall('checked', 0) > 864e5 || Kit.isNewer(known, TOOL.version))) checkUpdate();
+  }
+  Object.assign(globalThis, { $, el, recall, remember, t, num, download, readText, onFiles, seal, start, showProgress, bothNames });
+  Object.defineProperty(globalThis, 'lang', { get: () => lang });
+}
+</script>
+<script>
+'use strict';
+// GENERATED by source/make-data.py - do not edit by hand.
+//
+// Table 2 of Launiainen T & Ojanpera I, "Drug concentrations in post-mortem
+// femoral blood compared with therapeutic concentrations in plasma",
+// Drug Testing and Analysis 2014;6(4):308-316, doi:10.1002/dta.1507,
+// reproduced unchanged under CC BY-NC-ND 4.0 (format changed, values not).
+//
+// Concentrations are mg/L in post-mortem femoral venous blood from 57,903
+// Finnish autopsy cases of all causes of death, 2000-2010.
+//   n     number of cases with a numerical concentration
+//   loq   limit of quantification (two values = two successive methods)
+//   mean/median/p90/p95/p975   mg/L
+//   ther  established therapeutic range in plasma, mg/L (from Schulz et al.)
+//   fatal percentage of that drug's cases that were fatal poisonings with
+//         this drug as the main finding
+//   rel   median PM concentration against the therapeutic plasma range:
+//         1 = inside it, <1 = below it, >1 = above it (see the paper)
+
+const REF = [{"drug": "Acebutolol","n": 85,"loq": "0.25","mean": 11,"median": 0.84,"p90": 25,"p95": 86,"p975": 100,"ther": "0.2-2","fatal": 20,"rel": 1},{"drug": "Alprazolam","n": 940,"loq": "0.02","mean": 0.09,"median": 0.05,"p90": 0.2,"p95": 0.3,"p975": 0.4,"ther": "0.005-0.05","fatal": 13,"rel": 1},{"drug": "Aminophenazone, 4-methyl","n": 330,"loq": "2/3","mean": 25,"median": 15,"p90": 58,"p95": 82,"p975": 103,"ther": "10","fatal": 1,"rel": 1},{"drug": "Amiodarone","n": 125,"loq": "0.4","mean": 3.4,"median": 1.8,"p90": 7.7,"p95": 11,"p975": 15,"ther": "1-2","fatal": 1,"rel": 1},{"drug": "Amitriptyline","n": 1589,"loq": "0.1","mean": 1.5,"median": 0.4,"p90": 2.9,"p95": 5.5,"p975": 8.8,"ther": "0.05-0.3","fatal": 27,"rel": 1.3},{"drug": "Amlodipine","n": 313,"loq": "0.006","mean": 0.1,"median": 0.07,"p90": 0.2,"p95": 0.26,"p975": 0.34,"ther": "0.003-0.015","fatal": 3,"rel": 4.5},{"drug": "Amphetamine","n": 565,"loq": "0.04","mean": 0.91,"median": 0.28,"p90": 2.1,"p95": 3.7,"p975": 6.2,"ther": "0.02-0.1","fatal": 12,"rel": 2.8},{"drug": "Atenolol","n": 415,"loq": "0.2","mean": 1.3,"median": 0.64,"p90": 2.6,"p95": 4.6,"p975": 6.9,"ther": "0.1-1","fatal": 6,"rel": 1},{"drug": "Betaxolol","n": 124,"loq": "0.003","mean": 0.22,"median": 0.1,"p90": 0.31,"p95": 0.41,"p975": 0.43,"ther": "0.005-0.05","fatal": 2,"rel": 1.9},{"drug": "Biperiden","n": 30,"loq": "0.1","mean": 0.2,"median": 0.1,"p90": 0.3,"p95": 0.3,"p975": 0.66,"ther": "0.05-0.1","fatal": 0,"rel": 1},{"drug": "Bisoprolol","n": 3633,"loq": "0.01","mean": 0.12,"median": 0.05,"p90": 0.17,"p95": 0.26,"p975": 0.43,"ther": "0.01-0.1","fatal": 1,"rel": 1},{"drug": "Bupivacaine","n": 49,"loq": "0.2","mean": 1.2,"median": 0.4,"p90": 1.6,"p95": 3.0,"p975": 4.3,"ther": "0.5-1.5","fatal": 0,"rel": 0.8},{"drug": "Buprenorphine","n": 671,"loq": "0.0002","mean": 0.0033,"median": 0.0012,"p90": 0.0058,"p95": 0.0093,"p975": 0.022,"ther": "0.0005-0.005","fatal": 45,"rel": 1},{"drug": "Caffeine","n": 22125,"loq": "1/3","mean": 4.0,"median": 3.0,"p90": 7.5,"p95": 10,"p975": 13,"ther": "4-10","fatal": 0,"rel": 0.75},{"drug": "Carbamazepine","n": 1482,"loq": "1/0.3","mean": 7.9,"median": 6.2,"p90": 13,"p95": 19,"p975": 27,"ther": "2-8","fatal": 2,"rel": 1},{"drug": "Carvedilol","n": 134,"loq": "0.003","mean": 0.05,"median": 0.02,"p90": 0.08,"p95": 0.13,"p975": 0.43,"ther": "appr. 0.02-0.15","fatal": 0,"rel": 1},{"drug": "Celiprolol","n": 105,"loq": "0.03","mean": 2.1,"median": 0.28,"p90": 2.7,"p95": 5.2,"p975": 6.9,"ther": "0.05-0.5","fatal": 6,"rel": 1},{"drug": "Cetirizine","n": 99,"loq": "0.005","mean": 0.41,"median": 0.1,"p90": 0.92,"p95": 1.9,"p975": 2.9,"ther": "appr. 0.02-0.3","fatal": 0,"rel": 1},{"drug": "Chlordiazepoxide","n": 1714,"loq": "0.2","mean": 1.4,"median": 0.7,"p90": 3.5,"p95": 5.2,"p975": 7.6,"ther": "0.4-3","fatal": 1,"rel": 1},{"drug": "Chloroquine","n": 47,"loq": "0.2","mean": 12,"median": 1.3,"p90": 43,"p95": 62,"p975": 69,"ther": "0.02-0.5","fatal": 15,"rel": 2.6},{"drug": "Chlorpromazine","n": 246,"loq": "0.05","mean": 1.0,"median": 0.3,"p90": 2.2,"p95": 3.9,"p975": 6.5,"ther": "0.03-0.1","fatal": 11,"rel": 3.0},{"drug": "Chlorprothixene","n": 519,"loq": "0.1","mean": 1.7,"median": 0.3,"p90": 3.0,"p95": 5.2,"p975": 9.0,"ther": "0.02-0.3","fatal": 18,"rel": 1},{"drug": "Citalopram","n": 3542,"loq": "0.1","mean": 0.97,"median": 0.4,"p90": 1.4,"p95": 2.4,"p975": 5.3,"ther": "0.05-0.11","fatal": 4,"rel": 3.6},{"drug": "Clonazepam","n": 77,"loq": "0.01","mean": 0.06,"median": 0.03,"p90": 0.1,"p95": 0.2,"p975": 0.31,"ther": "0.02-0.08","fatal": 5,"rel": 1},{"drug": "Clozapine","n": 445,"loq": "0.1","mean": 2.5,"median": 1.1,"p90": 4.4,"p95": 8.9,"p975": 17,"ther": "0.35-0.6","fatal": 13,"rel": 1.8},{"drug": "Codeine","n": 1903,"loq": "0.02","mean": 0.72,"median": 0.16,"p90": 1.8,"p95": 3.2,"p975": 5.1,"ther": "0.03-0.25","fatal": 23,"rel": 1},{"drug": "Cyclizine","n": 48,"loq": "0.005","mean": 1.1,"median": 0.3,"p90": 1.2,"p95": 2.1,"p975": 6.0,"ther": "0.1-0.25","fatal": 2,"rel": 1.2},{"drug": "Desmethyldiazepam","n": 9459,"loq": "0.02","mean": 0.21,"median": 0.1,"p90": 0.5,"p95": 0.7,"p975": 1.0,"ther": "0.2-0.8","fatal": 0,"rel": 0.13},{"drug": "Dextromethorphan","n": 54,"loq": "0.1","mean": 0.69,"median": 0.4,"p90": 1.6,"p95": 2.2,"p975": 2.8,"ther": "0.01-0.04","fatal": 15,"rel": 10},{"drug": "Dextropropoxyphene","n": 249,"loq": "0.1","mean": 6.5,"median": 2.6,"p90": 12,"p95": 17,"p975": 38,"ther": "0.05-0.3","fatal": 59,"rel": 8.7},{"drug": "Diazepam","n": 7404,"loq": "0.02","mean": 0.17,"median": 0.09,"p90": 0.4,"p95": 0.6,"p975": 0.8,"ther": "0.1-2","fatal": 0,"rel": 0.9},{"drug": "Diclofenac","n": 20,"loq": "0.5","mean": 2.5,"median": 1.3,"p90": 6.6,"p95": 7.1,"p975": 8.5,"ther": "0.5-3","fatal": 0,"rel": 1},{"drug": "Diltiazem","n": 315,"loq": "0.1","mean": 2.5,"median": 0.3,"p90": 1.8,"p95": 7.9,"p975": 22,"ther": "0.03-0.13","fatal": 9,"rel": 2.3},{"drug": "Diphenhydramine","n": 57,"loq": "0.005","mean": 0.35,"median": 0.2,"p90": 0.8,"p95": 0.9,"p975": 0.96,"ther": "0.05-0.1","fatal": 0,"rel": 2.0},{"drug": "Dixyrazine","n": 52,"loq": "0.003","mean": 0.7,"median": 0.1,"p90": 1.8,"p95": 3.9,"p975": 6.4,"ther": "appr. 0.3","fatal": 42,"rel": 0.33},{"drug": "Donepezil","n": 102,"loq": "0.003","mean": 0.23,"median": 0.2,"p90": 0.41,"p95": 0.49,"p975": 0.6,"ther": "appr. 0.03-0.075","fatal": 0,"rel": 2.7},{"drug": "Doxepin","n": 678,"loq": "0.05","mean": 2.4,"median": 0.6,"p90": 6.7,"p95": 12,"p975": 15,"ther": "0.01-0.2","fatal": 42,"rel": 3.0},{"drug": "Duloxetine","n": 109,"loq": "0.01","mean": 0.37,"median": 0.14,"p90": 0.64,"p95": 1.1,"p975": 2.4,"ther": "0.03-0.12","fatal": 8,"rel": 1.2},{"drug": "Ephedrine","n": 156,"loq": "0.04","mean": 0.66,"median": 0.21,"p90": 1.1,"p95": 1.6,"p975": 3.1,"ther": "0.02-0.2","fatal": 2,"rel": 1.1},{"drug": "Ethylmorphine","n": 71,"loq": "0.02","mean": 0.44,"median": 0.1,"p90": 1.3,"p95": 2.6,"p975": 2.8,"ther": "0.3-0.6","fatal": 6,"rel": 0.33},{"drug": "Etoricoxib","n": 55,"loq": "0.5","mean": 3.5,"median": 1.2,"p90": 4.2,"p95": 5.5,"p975": 6.8,"ther": "1.3-3.6","fatal": 0,"rel": 0.92},{"drug": "Fentanyl","n": 419,"loq": "0.0001","mean": 0.012,"median": 0.0058,"p90": 0.023,"p95": 0.04,"p975": 0.061,"ther": "0.001-0.01","fatal": 12,"rel": 1},{"drug": "Flecainide","n": 101,"loq": "0.2","mean": 4.7,"median": 1.9,"p90": 9.8,"p95": 19,"p975": 23,"ther": "0.4-0.8","fatal": 18,"rel": 2.4},{"drug": "Fluconazole","n": 275,"loq": "0.1","mean": 6.3,"median": 3.8,"p90": 15,"p95": 23,"p975": 28,"ther": "appr. 1-5","fatal": 0,"rel": 1},{"drug": "Fluoxetine","n": 649,"loq": "0.2","mean": 0.8,"median": 0.5,"p90": 1.6,"p95": 2.5,"p975": 3.6,"ther": "0.12-0.5","fatal": 3,"rel": 1},{"drug": "Fluvoxamine","n": 79,"loq": "0.03","mean": 2.6,"median": 0.7,"p90": 7.7,"p95": 11,"p975": 21,"ther": "0.06-0.23","fatal": 13,"rel": 3.0},{"drug": "Furosemide","n": 294,"loq": "0.1","mean": 2.6,"median": 0.9,"p90": 5.5,"p95": 9.5,"p975": 16.7,"ther": "2-5","fatal": 0,"rel": 0.45},{"drug": "Gabapentine","n": 135,"loq": "1","mean": 29,"median": 11,"p90": 60,"p95": 103,"p975": 157,"ther": "appr. 0.5-6","fatal": 8,"rel": 1.8},{"drug": "Galantamine","n": 44,"loq": "0.01","mean": 0.21,"median": 0.11,"p90": 0.38,"p95": 0.46,"p975": 1.1,"ther": "appr. 0.03-0.06","fatal": 0,"rel": 1.8},{"drug": "Glimepiride","n": 177,"loq": "0.01","mean": 0.31,"median": 0.03,"p90": 0.26,"p95": 0.61,"p975": 1.2,"ther": "0.09-0.5","fatal": 1,"rel": 0.33},{"drug": "Haloperidol","n": 94,"loq": "0.003","mean": 0.05,"median": 0.01,"p90": 0.06,"p95": 0.29,"p975": 0.4,"ther": "0.005-0.017","fatal": 5,"rel": 1},{"drug": "Hydroxycarbamazepine","n": 475,"loq": "5/3","mean": 27,"median": 22,"p90": 52,"p95": 66,"p975": 92,"ther": "10-35","fatal": 0,"rel": 1},{"drug": "Hydroxychloroquine","n": 165,"loq": "1","mean": 14,"median": 10,"p90": 30,"p95": 35,"p975": 52,"ther": "-0.1","fatal": 14,"rel": 100},{"drug": "Hydroxyzine","n": 159,"loq": "0.2","mean": 0.8,"median": 0.3,"p90": 1.6,"p95": 2.8,"p975": 5.3,"ther": "0.05-0.1","fatal": 16,"rel": 3.0},{"drug": "Ibuprofen","n": 379,"loq": "10","mean": 26,"median": 19,"p90": 45,"p95": 62,"p975": 89,"ther": "15-30","fatal": 0,"rel": 1},{"drug": "Indomethacin","n": 9,"loq": "0.5","mean": 1.2,"median": 1.1,"p90": 1.6,"p95": 1.7,"p975": 1.8,"ther": "0.3-1","fatal": 0,"rel": 1.1},{"drug": "Ketamine","n": 118,"loq": "0.1","mean": 1.1,"median": 0.5,"p90": 2.2,"p95": 4.1,"p975": 6.3,"ther": "1-6","fatal": 1,"rel": 0.5},{"drug": "Ketoprofen","n": 80,"loq": "0.3","mean": 3.2,"median": 1.3,"p90": 5.7,"p95": 7.6,"p975": 16,"ther": "appr. 3.7","fatal": 0,"rel": 0.34},{"drug": "Labetalol","n": 62,"loq": "0.01","mean": 0.2,"median": 0.09,"p90": 0.3,"p95": 0.45,"p975": 1.2,"ther": "0.03-0.18","fatal": 0,"rel": 1},{"drug": "Lamotrigine","n": 338,"loq": "1/0.5","mean": 5.7,"median": 3.8,"p90": 12,"p95": 18,"p975": 25,"ther": "3-14","fatal": 4,"rel": 1},{"drug": "Levetiracetam","n": 105,"loq": "3","mean": 26,"median": 15,"p90": 55,"p95": 76,"p975": 94,"ther": "10-40","fatal": 1,"rel": 1},{"drug": "Levomepromazine","n": 1602,"loq": "0.1","mean": 0.99,"median": 0.4,"p90": 1.9,"p95": 3.2,"p975": 5.0,"ther": "0.005-0.025","fatal": 23,"rel": 16},{"drug": "Lidocaine","n": 2391,"loq": "0.1","mean": 0.81,"median": 0.4,"p90": 1.8,"p95": 2.8,"p975": 4.1,"ther": "1.5-5","fatal": 0,"rel": 0.27},{"drug": "Lithium","n": 165,"loq": "0.5","mean": 3.2,"median": 2.0,"p90": 6.3,"p95": 9.4,"p975": 13,"ther": "4-8","fatal": 7,"rel": 0.5},{"drug": "Lorazepam","n": 802,"loq": "0.01","mean": 0.06,"median": 0.03,"p90": 0.1,"p95": 0.2,"p975": 0.3,"ther": "0.08-0.25","fatal": 0,"rel": 0.38},{"drug": "MDMA","n": 57,"loq": "0.04","mean": 0.76,"median": 0.3,"p90": 2.1,"p95": 3.5,"p975": 4.0,"ther": "0.1-0.35","fatal": 0,"rel": 1},{"drug": "Melperone","n": 161,"loq": "0.05","mean": 1.5,"median": 0.4,"p90": 3.3,"p95": 9,"p975": 14,"ther": "0.03-0.1","fatal": 32,"rel": 4.0},{"drug": "Meprobamate","n": 20,"loq": "10","mean": 74,"median": 28,"p90": 121,"p95": 159,"p975": 434,"ther": "5-10","fatal": 5,"rel": 2.8},{"drug": "Mesoridazine","n": 85,"loq": "0.2","mean": 0.75,"median": 0.5,"p90": 1.3,"p95": 1.6,"p975": 2.7,"ther": "0.15-1","fatal": 0,"rel": 1},{"drug": "Metformin","n": 1376,"loq": "1","mean": 15,"median": 6,"p90": 36,"p95": 69,"p975": 110,"ther": "0.1-1","fatal": 6,"rel": 5.5},{"drug": "Methadone","n": 207,"loq": "0.05","mean": 0.59,"median": 0.4,"p90": 1.3,"p95": 1.8,"p975": 2.2,"ther": "0.1-0.5","fatal": 43,"rel": 1},{"drug": "Methamphetamine","n": 51,"loq": "0.04","mean": 1.7,"median": 0.18,"p90": 1.2,"p95": 2.2,"p975": 25,"ther": "-0.1","fatal": 10,"rel": 1.8},{"drug": "Metoclopramide","n": 681,"loq": "0.05","mean": 0.21,"median": 0.1,"p90": 0.4,"p95": 0.6,"p975": 0.7,"ther": "0.05-0.15","fatal": 0,"rel": 1},{"drug": "Metoprolol","n": 2078,"loq": "0.05","mean": 0.96,"median": 0.2,"p90": 1.1,"p95": 2.0,"p975": 5.0,"ther": "0.035-0.5","fatal": 2,"rel": 1},{"drug": "Mianserin","n": 387,"loq": "0.05","mean": 0.37,"median": 0.2,"p90": 0.7,"p95": 0.97,"p975": 1.9,"ther": "0.015-0.07","fatal": 7,"rel": 2.9},{"drug": "Midazolam","n": 172,"loq": "0.02","mean": 0.14,"median": 0.07,"p90": 0.4,"p95": 0.54,"p975": 0.84,"ther": "0.04-0.1","fatal": 2,"rel": 1},{"drug": "Mirtazapine","n": 2179,"loq": "0.05","mean": 0.49,"median": 0.2,"p90": 0.8,"p95": 1.7,"p975": 2.9,"ther": "0.03-0.08","fatal": 6,"rel": 2.5},{"drug": "Moclobemide","n": 135,"loq": "0.1","mean": 15,"median": 1.9,"p90": 41,"p95": 61,"p975": 120,"ther": "0.3-1.0","fatal": 13,"rel": 1.9},{"drug": "Morphine","n": 1094,"loq": "0.02","mean": 0.2,"median": 0.07,"p90": 0.37,"p95": 0.67,"p975": 1.1,"ther": "0.01-0.1","fatal": 4,"rel": 1},{"drug": "Naproxen","n": 202,"loq": "10","mean": 43,"median": 33,"p90": 78,"p95": 100,"p975": 120,"ther": "20-50","fatal": 1,"rel": 1},{"drug": "Nifedipine","n": 43,"loq": "0.02","mean": 0.31,"median": 0.1,"p90": 0.46,"p95": 0.69,"p975": 0.89,"ther": "0.025-0.15","fatal": 2,"rel": 1},{"drug": "Nitrazepam","n": 37,"loq": "0.05","mean": 0.13,"median": 0.06,"p90": 0.3,"p95": 0.42,"p975": 0.5,"ther": "0.03-0.1","fatal": 11,"rel": 1},{"drug": "Olanzapine","n": 1127,"loq": "0.05","mean": 0.41,"median": 0.2,"p90": 0.6,"p95": 1.1,"p975": 2.2,"ther": "0.02-0.08","fatal": 5,"rel": 2.5},{"drug": "Orphenadrine","n": 284,"loq": "0.1","mean": 0.95,"median": 0.3,"p90": 1.6,"p95": 3.5,"p975": 6.2,"ther": "0.1-0.2","fatal": 4,"rel": 1.5},{"drug": "Oxazepam","n": 6277,"loq": "0.02","mean": 0.28,"median": 0.07,"p90": 0.7,"p95": 1.2,"p975": 1.9,"ther": "0.2-1.5","fatal": 0,"rel": 0.35},{"drug": "Oxcarbazepine","n": 71,"loq": "0.3","mean": 1.2,"median": 0.6,"p90": 2.4,"p95": 4.0,"p975": 5.3,"ther": "0.4-2","fatal": 1,"rel": 1},{"drug": "Oxycodone","n": 1259,"loq": "0.02","mean": 0.34,"median": 0.1,"p90": 0.5,"p95": 0.84,"p975": 1.7,"ther": "0.005-0.1","fatal": 8,"rel": 1},{"drug": "Paracetamol","n": 3100,"loq": "5/10","mean": 32,"median": 15,"p90": 62,"p95": 110,"p975": 190,"ther": "10-25","fatal": 2,"rel": 1},{"drug": "Paroxetine","n": 326,"loq": "0.004","mean": 0.81,"median": 0.24,"p90": 1.4,"p95": 2.2,"p975": 3.8,"ther": "< 0.01-0.05","fatal": 18,"rel": 4.7},{"drug": "Perphenazine","n": 283,"loq": "0.005","mean": 0.08,"median": 0.01,"p90": 0.08,"p95": 0.18,"p975": 0.36,"ther": "0.001-0.02","fatal": 2,"rel": 1},{"drug": "Pethidine","n": 46,"loq": "0.1","mean": 0.5,"median": 0.3,"p90": 0.9,"p95": 1.1,"p975": 1.9,"ther": "0.1-0.8","fatal": 2,"rel": 1},{"drug": "Phenazepam","n": 20,"loq": "0.03","mean": 0.13,"median": 0.09,"p90": 0.2,"p95": 0.22,"p975": 0.41,"ther": "0.02-0.04","fatal": 0,"rel": 2.1},{"drug": "Phenobarbital","n": 7,"loq": "10","mean": 29,"median": 30,"p90": 44,"p95": 49,"p975": 52,"ther": "10-30","fatal": 0,"rel": 1},{"drug": "Phenylpropanolamine","n": 65,"loq": "0.04","mean": 0.49,"median": 0.14,"p90": 0.98,"p95": 1.4,"p975": 2.5,"ther": "0.1-0.5","fatal": 0,"rel": 1},{"drug": "Phenytoin","n": 37,"loq": "10","mean": 14,"median": 13,"p90": 22,"p95": 25,"p975": 31,"ther": "5-15","fatal": 0,"rel": 1},{"drug": "Pholcodine","n": 73,"loq": "0.02","mean": 0.37,"median": 0.19,"p90": 0.8,"p95": 1.0,"p975": 1.5,"ther": "appr. 0.07-0.2","fatal": 3,"rel": 1},{"drug": "Pregabalin","n": 380,"loq": "0.2","mean": 15,"median": 8.0,"p90": 35,"p95": 52,"p975": 96,"ther": "2-5","fatal": 12,"rel": 1.6},{"drug": "Promazine","n": 339,"loq": "0.1","mean": 4.5,"median": 1.2,"p90": 11,"p95": 19,"p975": 26,"ther": "0.01-0.05","fatal": 42,"rel": 24},{"drug": "Propofol","n": 299,"loq": "0.1/0.5","mean": 2.5,"median": 1.3,"p90": 5.0,"p95": 8.2,"p975": 11,"ther": "appr. 2-8","fatal": 1,"rel": 0.65},{"drug": "Propranolol","n": 1078,"loq": "0.02","mean": 1.8,"median": 0.13,"p90": 5.4,"p95": 11,"p975": 16,"ther": "0.02-0.3","fatal": 15,"rel": 1},{"drug": "Pseudoephedrine","n": 127,"loq": "0.04","mean": 0.81,"median": 0.24,"p90": 1.5,"p95": 2.4,"p975": 3.6,"ther": "0.5-0.8","fatal": 0,"rel": 0.48},{"drug": "Quetiapine","n": 505,"loq": "0.2","mean": 0.62,"median": 0.9,"p90": 13,"p95": 30,"p975": 44,"ther": "0.1-0.5","fatal": 18,"rel": 1.8},{"drug": "Quinine","n": 322,"loq": "0.2","mean": 3.5,"median": 1.0,"p90": 4.7,"p95": 23,"p975": 34,"ther": "1-7","fatal": 3,"rel": 1},{"drug": "Risperidone","n": 622,"loq": "0.002","mean": 0.014,"median": 0.004,"p90": 0.029,"p95": 0.044,"p975": 0.086,"ther": "appr. 0.006","fatal": 1,"rel": 1},{"drug": "Rivastigmine","n": 56,"loq": "0.003","mean": 0.03,"median": 0.01,"p90": 0.05,"p95": 0.08,"p975": 0.12,"ther": "0.008-0.02","fatal": 2,"rel": 1},{"drug": "Ropivacaine","n": 44,"loq": "0.1","mean": 0.9,"median": 0.7,"p90": 2.1,"p95": 2.4,"p975": 2.9,"ther": "-1.5","fatal": 0,"rel": 1},{"drug": "Salicylic acid","n": 733,"loq": "5/3","mean": 48,"median": 11,"p90": 83,"p95": 150,"p975": 430,"ther": "20-200","fatal": 2,"rel": 0.55},{"drug": "Sertraline","n": 445,"loq": "0.1","mean": 0.55,"median": 0.3,"p90": 1.0,"p95": 1.7,"p975": 2.3,"ther": "0.05-0.25","fatal": 5,"rel": 1.2},{"drug": "Sildenafil","n": 44,"loq": "0.03","mean": 0.41,"median": 0.1,"p90": 0.44,"p95": 0.53,"p975": 4.3,"ther": "appr. 0.05-0.5","fatal": 2,"rel": 1},{"drug": "Sitagliptin","n": 68,"loq": "0.01","mean": 0.61,"median": 0.36,"p90": 1.3,"p95": 2.1,"p975": 2.8,"ther": "0.05-0.38","fatal": 0,"rel": 1},{"drug": "Sotalol","n": 120,"loq": "0.25","mean": 2.8,"median": 2.0,"p90": 5.5,"p95": 8.1,"p975": 11,"ther": "0.5-3","fatal": 1,"rel": 1},{"drug": "Sulpiride","n": 95,"loq": "0.02","mean": 4.2,"median": 1.1,"p90": 7.5,"p95": 23,"p975": 33,"ther": "0.05-0.4","fatal": 18,"rel": 2.8},{"drug": "Temazepam","n": 6283,"loq": "0.02","mean": 0.34,"median": 0.09,"p90": 0.9,"p95": 1.4,"p975": 2.3,"ther": "0.02-0.15","fatal": 2,"rel": 1},{"drug": "Tetrahydrocannabinol","n": 347,"loq": "0.001","mean": 0.005,"median": 0.002,"p90": 0.008,"p95": 0.013,"p975": 0.024,"ther": "0.005-0.01","fatal": 0,"rel": 0.4},{"drug": "Theophylline","n": 52,"loq": "10","mean": 25,"median": 15,"p90": 34,"p95": 88,"p975": 107,"ther": "8-15","fatal": 4,"rel": 1},{"drug": "Thioridazine","n": 283,"loq": "0.1","mean": 1.3,"median": 0.7,"p90": 2.9,"p95": 4.3,"p975": 5.3,"ther": "0.1-2","fatal": 6,"rel": 1},{"drug": "Tizanidine","n": 107,"loq": "0.003","mean": 0.12,"median": 0.02,"p90": 0.27,"p95": 0.48,"p975": 0.9,"ther": "appr. 0.015","fatal": 7,"rel": 1},{"drug": "Topiramate","n": 56,"loq": "1/3","mean": 16,"median": 8.8,"p90": 21,"p95": 27,"p975": 40,"ther": "2-10","fatal": 2,"rel": 1},{"drug": "Tramadol","n": 1581,"loq": "0.1","mean": 3.1,"median": 0.9,"p90": 6.5,"p95": 13,"p975": 21,"ther": "0.1-1","fatal": 18,"rel": 1},{"drug": "Trazodone","n": 58,"loq": "0.2","mean": 2.1,"median": 0.4,"p90": 4.7,"p95": 9.6,"p975": 20,"ther": "0.7-1","fatal": 7,"rel": 0.57},{"drug": "Trimethoprim","n": 419,"loq": "1","mean": 3.7,"median": 2.3,"p90": 6.7,"p95": 9.3,"p975": 13,"ther": "1.5-2.5","fatal": 0,"rel": 1},{"drug": "Trimipramine","n": 248,"loq": "0.1","mean": 1.1,"median": 0.6,"p90": 2.4,"p95": 3.4,"p975": 4.7,"ther": "0.01-0.3","fatal": 19,"rel": 2.0},{"drug": "Valproic acid","n": 956,"loq": "1/3","mean": 51,"median": 28,"p90": 75,"p95": 110,"p975": 230,"ther": "40-100","fatal": 2,"rel": 0.7},{"drug": "Venlafaxine","n": 824,"loq": "0.1","mean": 3.7,"median": 0.6,"p90": 5.7,"p95": 17,"p975": 33,"ther": "0.1-0.4","fatal": 17,"rel": 1.5},{"drug": "Verapamil","n": 174,"loq": "0.1","mean": 2.1,"median": 0.35,"p90": 5.9,"p95": 9.7,"p975": 13,"ther": "0.02-0.25","fatal": 16,"rel": 1.4},{"drug": "Warfarin","n": 425,"loq": "0.5","mean": 0.81,"median": 0.7,"p90": 1.1,"p95": 1.6,"p975": 2.4,"ther": "1-3","fatal": 0,"rel": 0.7},{"drug": "Zolpidem","n": 287,"loq": "0.1","mean": 0.59,"median": 0.3,"p90": 1.4,"p95": 2.0,"p975": 2.9,"ther": "0.08-0.15","fatal": 19,"rel": 2.0},{"drug": "Zopiclone","n": 2577,"loq": "0.02","mean": 0.34,"median": 0.1,"p90": 0.8,"p95": 1.5,"p975": 2.4,"ther": "0.01-0.05","fatal": 13,"rel": 2.0},{"drug": "Zuclopenthixol","n": 171,"loq": "0.005","mean": 0.1,"median": 0.05,"p90": 0.2,"p95": 0.3,"p975": 0.58,"ther": "0.004-0.05","fatal": 3,"rel": 1}];
+globalThis.REF = REF;
+</script>
+<script>
+'use strict';
+// Every reference the tool relies on. The app shows these under "Bronnen"
+// and each case lists the keys it uses.
+
+const SOURCES = {
+  launiainen2014: {
+    cite: 'Launiainen T, Ojanpera I. Drug concentrations in post-mortem femoral blood compared with therapeutic concentrations in plasma. Drug Test Anal 2014;6(4):308-316.',
+    doi: '10.1002/dta.1507',
+    licence: 'CC BY-NC-ND 4.0',
+    use: {
+      nl: 'De hele referentietabel: mediaan en percentielen in femoraal bloed van 129 stoffen uit 57.903 Finse obducties, met de therapeutische plasmaspiegel en het aandeel dodelijke vergiftigingen. Tabel 2 is ongewijzigd overgenomen.',
+      en: 'The whole reference table: median and percentiles in femoral blood for 129 drugs from 57,903 Finnish autopsies, with the therapeutic plasma range and the proportion of fatal poisonings. Table 2 is reproduced unchanged.',
+    },
+  },
+  mcintyre2014: {
+    cite: 'McIntyre IM. Liver and peripheral blood concentration ratio (L/P) as a marker of postmortem drug redistribution: a literature review. Forensic Sci Med Pathol 2014;10(1):91-96.',
+    doi: '10.1007/s12024-013-9503-x',
+    use: {
+      nl: 'De grenzen voor de L/P-verhouding: onder 5 nauwelijks of geen herverdeling, boven 20-30 aanleg voor forse herverdeling.',
+      en: 'The bands for the L/P ratio: below 5 little or no redistribution, above 20-30 prone to marked redistribution.',
+    },
+  },
+  abdelaal2024: {
+    cite: 'Abdelaal GMM, Hegazy NI, Etewa RL, Elmesallamy GEA. Postmortem redistribution of drugs: a literature review. Forensic Sci Med Pathol 2024;20(4):1483-1490.',
+    doi: '10.1007/s12024-023-00709-z',
+    use: {
+      nl: 'De mechanismen van postmortale herverdeling en de markers die ervoor worden gebruikt (C/P, L/P en andere).',
+      en: 'The mechanisms of post-mortem redistribution and the markers used for it (C/P, L/P and others).',
+    },
+  },
+  honey2005: {
+    cite: 'Honey D, Caylor C, Luthi R, Kerrigan S. Comparative alcohol concentrations in blood and vitreous fluid with illustrative case studies. J Anal Toxicol 2005;29(5):365-369.',
+    doi: '10.1093/jat/29.5.365',
+    use: {
+      nl: 'De verhouding glasvocht/bloed voor alcohol: in 209 van 295 alcoholpositieve gevallen (71%) lag glasvocht hoger dan bloed, bij die gevallen ongeveer 16% hoger, met een spreiding van 1,01 tot 2,20.',
+      en: 'The vitreous/blood ratio for alcohol: in 209 of 295 alcohol-positive cases (71%) vitreous was higher than blood, in those cases by about 16%, with a range of 1.01 to 2.20.',
+    },
+  },
+  oshaug2022: {
+    cite: 'Oshaug K, Kronstrand R, Kugelberg FC, Kristoffersen L, Morland J, Hoiseth G. Frequency of postmortem ethanol formation in blood, urine and vitreous humor - Improving diagnostic accuracy with the use of ethylsulphate and putrefactive alcohols. Forensic Sci Int 2022;331:111152.',
+    doi: '10.1016/j.forsciint.2021.111152',
+    use: {
+      nl: 'Hoe vaak alcohol na de dood wordt gevormd: rottingsalcoholen in 24,4% van de gevallen, ethylsulfaat negatief in 15,3% (bloed), 9,4% (urine) en 7,4% (glasvocht) van de ethanolpositieve gevallen. In de ethylsulfaatnegatieve groep lag het bloedgehalte in 4,2% toch op 1,0 g/kg of hoger.',
+      en: 'How often alcohol forms after death: putrefactive alcohols in 24.4% of cases, ethyl sulfate negative in 15.3% (blood), 9.4% (urine) and 7.4% (vitreous) of ethanol-positive cases. Within the ethyl-sulfate-negative group the blood concentration was still 1.0 g/kg or higher in 4.2%.',
+    },
+  },
+  kugelberg2007: {
+    cite: 'Kugelberg FC, Jones AW. Interpreting results of ethanol analysis in postmortem specimens: a review of the literature. Forensic Sci Int 2007;165(1):10-29.',
+    doi: '10.1016/j.forsciint.2006.05.004',
+    use: {
+      nl: 'De algemene valkuilen bij alcohol na de dood, waaronder lichamen uit het water, diffusie vanuit de maag en de aanbeveling om glasvocht te gebruiken.',
+      en: 'The general pitfalls of alcohol after death, including bodies recovered from water, diffusion from the stomach, and the recommendation to use vitreous humour.',
+    },
+  },
+  concheiro2018: {
+    cite: 'Concheiro M, Chesser R, Pardi J, Cooper G. Postmortem toxicology of new synthetic opioids. Front Pharmacol 2018;9:1210.',
+    doi: '10.3389/fphar.2018.01210',
+    licence: 'CC BY 4.0',
+    use: {
+      nl: 'Achtergrond bij fentanyl en verwante opioiden na de dood: herverdeling, stabiliteit en de rol van tolerantie.',
+      en: 'Background on fentanyl and related opioids after death: redistribution, stability and the part tolerance plays.',
+    },
+  },
+  drummer2017: {
+    cite: 'Drummer OH. Good practices in forensic toxicology. Curr Pharm Des 2017;23(36):5437-5441.',
+    doi: '10.2174/1381612823666170704123836',
+    use: {
+      nl: 'Welke gegevens een toxicoloog nodig heeft om te interpreteren: toedieningsweg, chronisch gebruik en tolerantie, gecombineerde werking en erfelijke factoren.',
+      en: 'What a toxicologist needs in order to interpret: route of administration, chronic use and tolerance, combined effects and genetic factors.',
+    },
+  },
+  ferner2008: {
+    cite: 'Ferner RE. Post-mortem clinical pharmacology. Br J Clin Pharmacol 2008;66(4):430-443.',
+    doi: '10.1111/j.1365-2125.2008.03231.x',
+    use: {
+      nl: 'Waarom postmortale veranderingen de aannames van de klinische farmacologie grotendeels ongeldig maken, waarom spiegels niet zonder meer terug te rekenen zijn, en waarom lijsten met "dodelijke spiegels" misleidend zijn.',
+      en: 'Why post-mortem changes render the assumptions of clinical pharmacology largely invalid, why concentrations cannot simply be back-calculated, and why compilations of "lethal concentrations" are misleading.',
+    },
+  },
+};
+
+globalThis.SOURCES = SOURCES;
+</script>
+<script>
+'use strict';
+// The practice cases. Every person, place and circumstance here is invented.
+// The concentrations are chosen by hand so that they fall in a known place in
+// the reference distribution of Launiainen & Ojanpera 2014 (see data.js), and
+// the reasoning in each answer points at the source it comes from.
+//
+// Matrices: fb = femoral venous blood, hb = heart (central) blood,
+// liver = liver tissue (mg/kg), ur = urine, vh = vitreous humour,
+// am = ante-mortem sample taken in hospital.
+
+const CASES = [
+  // ---------------------------------------------------------------- 1
+  {
+    id: 1,
+    drugs: ['Amlodipine'],
+    title: { nl: 'Eenzijdig ongeval', en: 'Single-vehicle crash' },
+    history: {
+      nl: 'Een man van 58 rijdt op een droge dag, midden op de dag, rechtdoor een boom in. Er zijn geen remsporen. Hij was bekend met hoge bloeddruk en gebruikte daar al drie jaar een tablet per dag voor. De verzekeraar vraagt of hij achter het stuur onder invloed was van zijn medicatie.',
+      en: 'A 58-year-old man drives straight into a tree on a dry day, in the middle of the day. There are no skid marks. He was known to have high blood pressure and had taken one tablet a day for it for three years. The insurer asks whether he was impaired by his medication at the wheel.',
+    },
+    autopsy: {
+      nl: 'Dodelijk thoraxletsel. Geen aanwijzingen voor een hartinfarct of beroerte. Lichaam twee dagen gekoeld bewaard voor de sectie.',
+      en: 'Fatal chest injury. No signs of a heart attack or stroke. The body was kept refrigerated for two days before the autopsy.',
+    },
+    pmi: { nl: '2 dagen', en: '2 days' },
+    findings: [
+      { analyte: 'Amlodipine', matrix: 'fb', value: 0.08, unit: 'mg/L' },
+      { analyte: 'Ethanol', matrix: 'fb', value: 0, unit: 'g/L', below: true },
+      { analyte: 'Ethanol', matrix: 'vh', value: 0, unit: 'g/L', below: true },
+    ],
+    steps: [
+      { kind: 'band', analyte: 'Amlodipine', value: 0.08 },
+      {
+        kind: 'mc',
+        q: {
+          nl: 'De klinische therapeutische plasmaspiegel van amlodipine is 0,003-0,015 mg/L. Hoe verhoudt 0,08 mg/L zich daartoe?',
+          en: 'The clinical therapeutic plasma range for amlodipine is 0.003-0.015 mg/L. How does 0.08 mg/L compare with that?',
+        },
+        options: [
+          { nl: 'Ruim vijf keer boven de bovengrens, dus een duidelijke intoxicatie', en: 'More than five times the upper limit, so a clear intoxication' },
+          { nl: 'Ruim vijf keer boven de bovengrens, maar dat zegt na de dood weinig', en: 'More than five times the upper limit, but that means little after death' },
+          { nl: 'Binnen de therapeutische spiegel', en: 'Within the therapeutic range' },
+          { nl: 'Onder de therapeutische spiegel', en: 'Below the therapeutic range' },
+        ],
+        answer: 1,
+        why: {
+          nl: 'Beide eerste antwoorden rekenen goed, maar alleen het tweede is bruikbaar. Van de 313 amlodipinegevallen in de Finse reeks is de mediaan in femoraal bloed 0,07 mg/L, terwijl die reeks maar weinig vergiftigingen bevat (3%). 0,08 mg/L is dus ongeveer de gewone postmortale waarde. Launiainen en Ojanpera gebruiken juist dit voorbeeld om te laten zien dat toetsen aan klinische plasmawaarden een normale postmortale spiegel als intoxicatie laat lijken.',
+          en: 'Both of the first two answers do the arithmetic correctly, but only the second is usable. Across the 313 amlodipine cases in the Finnish series the median in femoral blood is 0.07 mg/L, and that series contains few poisonings (3%). So 0.08 mg/L is about the ordinary post-mortem value. Launiainen and Ojanpera use this very example to show that testing against clinical plasma values makes a normal post-mortem concentration look like an intoxication.',
+        },
+      },
+      {
+        kind: 'mc',
+        q: { nl: 'Wat antwoord je de verzekeraar?', en: 'What do you tell the insurer?' },
+        options: [
+          { nl: 'De spiegel toont een intoxicatie die het ongeval verklaart', en: 'The concentration shows an intoxication that explains the crash' },
+          { nl: 'De spiegel geeft geen grond om beinvloeding aan te nemen', en: 'The concentration gives no grounds to assume impairment' },
+          { nl: 'De spiegel bewijst dat hij zijn medicatie niet innam', en: 'The concentration proves he was not taking his medication' },
+        ],
+        answer: 1,
+        why: {
+          nl: 'Er is geen reden om op grond van deze spiegel alleen beinvloeding aan te nemen. Dat sluit niet uit dat er iets anders speelde (bijvoorbeeld een ritmestoornis of in slaap vallen); het betekent alleen dat de toxicologie daar niets over zegt.',
+          en: 'There is no reason to assume impairment from this concentration alone. That does not rule out something else (an arrhythmia, or falling asleep); it only means the toxicology says nothing about it.',
+        },
+      },
+    ],
+    lesson: {
+      nl: 'Een klinische therapeutische plasmaspiegel is geen postmortale referentie. Zoek eerst op wat de gewone spiegel in femoraal bloed na de dood is.',
+      en: 'A clinical therapeutic plasma range is not a post-mortem reference. First look up what the ordinary concentration in femoral blood after death is.',
+    },
+    sources: ['launiainen2014'],
+  },
+
+  // ---------------------------------------------------------------- 2
+  {
+    id: 2,
+    drugs: ['Amitriptyline'],
+    title: { nl: 'Lege doordrukstrips', en: 'Empty blister packs' },
+    history: {
+      nl: 'Een vrouw van 44 wordt thuis dood aangetroffen. Naast het bed liggen lege doordrukstrips van amitriptyline. Zij werd behandeld voor een depressie. De laatste keer dat zij levend is gezien is ongeveer een etmaal eerder.',
+      en: 'A 44-year-old woman is found dead at home. Empty amitriptyline blister packs lie next to the bed. She was being treated for depression. She was last seen alive about a day earlier.',
+    },
+    autopsy: {
+      nl: 'Geen letsel, geen ziekte die de dood verklaart. Het laboratorium heeft zowel femoraal bloed als hartbloed en lever gekregen.',
+      en: 'No injury, no disease that explains the death. The laboratory received femoral blood, heart blood and liver.',
+    },
+    pmi: { nl: '2 dagen', en: '2 days' },
+    findings: [
+      { analyte: 'Amitriptyline', matrix: 'fb', value: 9.5, unit: 'mg/L' },
+      { analyte: 'Amitriptyline', matrix: 'hb', value: 28, unit: 'mg/L' },
+      { analyte: 'Amitriptyline', matrix: 'liver', value: 210, unit: 'mg/kg' },
+      { analyte: 'Nortriptyline', matrix: 'fb', value: 4.2, unit: 'mg/L', note: { nl: 'actieve metaboliet', en: 'active metabolite' } },
+    ],
+    steps: [
+      { kind: 'band', analyte: 'Amitriptyline', value: 9.5 },
+      {
+        kind: 'ratio',
+        label: { nl: 'hart/femoraal (C/P)', en: 'heart/femoral (C/P)' },
+        num: 28, den: 9.5, answer: 2.95, tol: 0.2,
+        q: {
+          nl: 'Reken de verhouding hartbloed/femoraal bloed (C/P) uit voor amitriptyline.',
+          en: 'Work out the heart blood / femoral blood (C/P) ratio for amitriptyline.',
+        },
+        follow: {
+          q: { nl: 'Wat betekent die uitkomst?', en: 'What does that result mean?' },
+          options: [
+            { nl: 'Het hartbloed is het betrouwbaarste monster', en: 'The heart blood is the most reliable sample' },
+            { nl: 'De stof is na de dood herverdeeld; femoraal bloed is het monster om op af te gaan', en: 'The drug has redistributed after death; femoral blood is the sample to go on' },
+            { nl: 'Er is geen herverdeling opgetreden', en: 'No redistribution has taken place' },
+          ],
+          answer: 1,
+          why: {
+            nl: 'Een C/P duidelijk boven 1 wijst op postmortale herverdeling naar het centrale bloed toe. Daarom is al sinds de jaren negentig de regel dat femoraal bloed de basis is voor kwantitatieve uitspraken. Had je het hartbloed gebruikt, dan had je de spiegel bijna drie keer zo hoog gerapporteerd.',
+            en: 'A C/P clearly above 1 points to post-mortem redistribution towards the central blood. That is why femoral blood has been the basis for quantitative statements since the 1990s. Had you used the heart blood you would have reported a concentration nearly three times as high.',
+          },
+        },
+      },
+      {
+        kind: 'ratio',
+        label: { nl: 'lever/femoraal (L/P)', en: 'liver/femoral (L/P)' },
+        num: 210, den: 9.5, answer: 22.1, tol: 1.5,
+        q: {
+          nl: 'Reken ook de verhouding lever/femoraal bloed (L/P) uit.',
+          en: 'Also work out the liver / femoral blood (L/P) ratio.',
+        },
+        follow: {
+          q: { nl: 'Wat zegt deze L/P volgens de indeling van McIntyre?', en: "What does this L/P say under McIntyre's bands?" },
+          options: [
+            { nl: 'Onder 5: nauwelijks of geen herverdeling', en: 'Below 5: little or no redistribution' },
+            { nl: 'Tussen 5 en 20: onduidelijk', en: 'Between 5 and 20: unclear' },
+            { nl: 'Boven 20-30: aanleg voor forse herverdeling', en: 'Above 20-30: prone to marked redistribution' },
+          ],
+          answer: 2,
+          why: {
+            nl: 'McIntyre (2014) vond in de literatuur dat stoffen met een L/P onder 5 nauwelijks herverdelen en stoffen met een L/P boven 20-30 juist fors. Tricyclische antidepressiva vallen duidelijk in die laatste groep. L/P en C/P wijzen hier dezelfde kant op.',
+            en: 'McIntyre (2014) found in the literature that drugs with an L/P below 5 barely redistribute, while those above 20-30 do so markedly. Tricyclic antidepressants fall clearly in that second group. Here L/P and C/P point the same way.',
+          },
+        },
+      },
+      {
+        kind: 'mc',
+        q: { nl: 'Welke conclusie past bij het geheel?', en: 'Which conclusion fits the case as a whole?' },
+        options: [
+          { nl: 'Gewone therapeutische inname', en: 'Ordinary therapeutic use' },
+          { nl: 'Een spiegel in het gebied van dodelijke amitriptylinevergiftigingen, passend bij de situatie ter plaatse', en: 'A concentration in the range of fatal amitriptyline poisonings, fitting the scene findings' },
+          { nl: 'Alleen de lege strips bewijzen de vergiftiging; de spiegel voegt niets toe', en: 'Only the empty packs prove the poisoning; the concentration adds nothing' },
+        ],
+        answer: 1,
+        why: {
+          nl: 'In femoraal bloed ligt 9,5 mg/L boven de 97,5e percentiel (8,8 mg/L) van alle amitriptylinegevallen. Bij amitriptyline was in 27% van de gevallen een dodelijke vergiftiging met deze stof de hoofdbevinding, dus de bovenkant van die verdeling bestaat voor een flink deel uit vergiftigingen. Spiegel, metaboliet en situatie ter plaatse wijzen samen een kant op; geen van drieen doet dat alleen.',
+          en: 'In femoral blood, 9.5 mg/L is above the 97.5th percentile (8.8 mg/L) of all amitriptyline cases. For amitriptyline, 27% of cases had a fatal poisoning with this drug as the main finding, so the top of that distribution consists largely of poisonings. Concentration, metabolite and scene point the same way together; none of the three does so on its own.',
+        },
+      },
+    ],
+    lesson: {
+      nl: 'Vraag bij een basische stof met een hoog verdelingsvolume altijd om femoraal bloed, en reken C/P en zo mogelijk L/P uit voordat je een spiegel interpreteert.',
+      en: 'For a basic drug with a high volume of distribution, always ask for femoral blood, and work out C/P and if possible L/P before interpreting a concentration.',
+    },
+    sources: ['launiainen2014', 'mcintyre2014', 'abdelaal2024'],
+  },
+
+  // ---------------------------------------------------------------- 3
+  {
+    id: 3,
+    drugs: ['Citalopram'],
+    title: { nl: 'Dood in bed', en: 'Found dead in bed' },
+    history: {
+      nl: 'Een man van 71 wordt \'s ochtends dood in bed gevonden. Hij was bekend met coronairlijden en had twee jaar eerder een infarct doorgemaakt. Hij gebruikte citalopram 20 mg per dag. De familie vraagt zich af of de antidepressiva hem fataal zijn geworden.',
+      en: 'A 71-year-old man is found dead in bed in the morning. He was known to have coronary artery disease and had had a heart attack two years earlier. He took citalopram 20 mg a day. The family wonders whether the antidepressant killed him.',
+    },
+    autopsy: {
+      nl: 'Ernstige vernauwing van twee kransslagaders en een oud litteken in de hartspier. Geen letsel.',
+      en: 'Severe narrowing of two coronary arteries and an old scar in the heart muscle. No injury.',
+    },
+    pmi: { nl: '3 dagen', en: '3 days' },
+    findings: [
+      { analyte: 'Citalopram', matrix: 'fb', value: 0.45, unit: 'mg/L' },
+    ],
+    steps: [
+      { kind: 'band', analyte: 'Citalopram', value: 0.45 },
+      {
+        kind: 'mc',
+        q: {
+          nl: 'De therapeutische plasmaspiegel is 0,05-0,11 mg/L. Waarom is 0,45 mg/L in femoraal bloed toch geen alarmsignaal?',
+          en: 'The therapeutic plasma range is 0.05-0.11 mg/L. Why is 0.45 mg/L in femoral blood still not alarming?',
+        },
+        options: [
+          { nl: 'Omdat de meetonzekerheid zo groot is', en: 'Because the measurement uncertainty is so large' },
+          { nl: 'Omdat de mediane postmortale spiegel van citalopram zelf al 0,40 mg/L is, ongeveer 3,6 keer de bovengrens van de klinische spiegel', en: 'Because the median post-mortem concentration of citalopram is itself 0.40 mg/L, about 3.6 times the top of the clinical range' },
+          { nl: 'Omdat citalopram niet dodelijk kan zijn', en: 'Because citalopram cannot be fatal' },
+        ],
+        answer: 1,
+        why: {
+          nl: 'Voor citalopram geven Launiainen en Ojanpera een verhouding postmortaal bloed / therapeutisch plasma van 3,6. De mediaan van 3542 gevallen is 0,40 mg/L en de 90e percentiel 1,4 mg/L. 0,45 mg/L zit dus vlak bij de mediaan. Bij citalopram was in 4% van de gevallen een dodelijke vergiftiging met deze stof de hoofdbevinding.',
+          en: 'For citalopram, Launiainen and Ojanpera give a post-mortem blood / therapeutic plasma relationship of 3.6. The median of 3,542 cases is 0.40 mg/L and the 90th percentile 1.4 mg/L. So 0.45 mg/L sits close to the median. For citalopram, 4% of cases had a fatal poisoning with this drug as the main finding.',
+        },
+      },
+      {
+        kind: 'mc',
+        q: { nl: 'Hoe formuleer je de conclusie?', en: 'How do you word the conclusion?' },
+        options: [
+          { nl: 'De citalopramspiegel verklaart het overlijden', en: 'The citalopram concentration explains the death' },
+          { nl: 'De citalopramspiegel past bij gebruik volgens voorschrift en geeft geen steun aan een vergiftiging; het hart verklaart het overlijden', en: 'The citalopram concentration fits use as prescribed and gives no support for a poisoning; the heart explains the death' },
+          { nl: 'Zonder hartbloed kun je niets zeggen', en: 'Without heart blood you can say nothing' },
+        ],
+        answer: 1,
+        why: {
+          nl: 'De toxicoloog zegt wat de spiegel wel en niet draagt. Hier draagt hij geen vergiftiging, en de patholoog heeft een afdoende doodsoorzaak gevonden.',
+          en: 'The toxicologist says what the concentration does and does not support. Here it does not support a poisoning, and the pathologist has found a sufficient cause of death.',
+        },
+      },
+    ],
+    lesson: {
+      nl: 'Bij veel basische geneesmiddelen ligt de gewone postmortale spiegel al boven de klinische therapeutische spiegel. Zoek de verhouding op voordat je "verhoogd" opschrijft.',
+      en: 'For many basic drugs the ordinary post-mortem concentration already sits above the clinical therapeutic range. Look up the relationship before you write down "raised".',
+    },
+    sources: ['launiainen2014'],
+  },
+
+  // ---------------------------------------------------------------- 4
+  {
+    id: 4,
+    drugs: [],
+    title: { nl: 'Uit het water', en: 'Recovered from water' },
+    history: {
+      nl: 'Een man van 36 wordt na ongeveer zes dagen uit een stadsgracht gehaald. Hij werd voor het laatst gezien toen hij \'s avonds een cafe verliet. De politie wil weten of hij gedronken had.',
+      en: 'A 36-year-old man is recovered from a city canal after about six days. He was last seen leaving a bar in the evening. The police want to know whether he had been drinking.',
+    },
+    autopsy: {
+      nl: 'Verschijnselen van verdrinking, met duidelijke rotting. Femoraal bloed, glasvocht en urine zijn afgenomen.',
+      en: 'Signs of drowning, with clear putrefaction. Femoral blood, vitreous humour and urine were taken.',
+    },
+    pmi: { nl: 'ongeveer 6 dagen in het water', en: 'about 6 days in the water' },
+    findings: [
+      { analyte: 'Ethanol', matrix: 'fb', value: 0.9, unit: 'g/L' },
+      { analyte: 'Ethanol', matrix: 'vh', value: 0.2, unit: 'g/L' },
+      { analyte: '1-propanol', matrix: 'fb', value: 0.05, unit: 'g/L', note: { nl: 'rottingsalcohol', en: 'putrefactive alcohol' } },
+      { analyte: '1-butanol', matrix: 'fb', value: 0.02, unit: 'g/L', note: { nl: 'rottingsalcohol', en: 'putrefactive alcohol' } },
+      { analyte: 'Ethylsulfaat (EtS)', matrix: 'fb', value: 0, unit: 'mg/L', below: true, note: { nl: 'metaboliet van gedronken alcohol', en: 'metabolite of ingested alcohol' } },
+    ],
+    steps: [
+      {
+        kind: 'mc',
+        q: {
+          nl: 'Normaal gesproken ligt de alcoholspiegel in glasvocht hoger dan in bloed. Hier is hij veel lager. Wat zegt dat?',
+          en: 'Normally the alcohol concentration in vitreous humour is higher than in blood. Here it is much lower. What does that say?',
+        },
+        options: [
+          { nl: 'Hij was aan het opnemen op het moment van overlijden', en: 'He was in the absorption phase at the time of death' },
+          { nl: 'Het past bij alcohol die na de dood in het bloed is gevormd', en: 'It fits alcohol formed in the blood after death' },
+          { nl: 'Het glasvocht is verkeerd afgenomen', en: 'The vitreous humour was sampled wrongly' },
+        ],
+        answer: 1,
+        why: {
+          nl: 'In een reeks van 295 alcoholpositieve gevallen lag de spiegel in glasvocht in 71% hoger dan in bloed, gemiddeld ongeveer 16% hoger (Honey e.a. 2005). Glasvocht is relatief beschermd tegen microbiele vorming, dus bloed hoog en glasvocht laag wijst eerder op vorming na de dood dan op drinken. Antwoord 1 geeft juist het omgekeerde beeld: in de opnamefase loopt het bloed voor op het glasvocht, maar dan verwacht je geen rottingsalcoholen.',
+          en: 'In a series of 295 alcohol-positive cases the vitreous concentration was higher than blood in 71%, on average about 16% higher (Honey et al. 2005). Vitreous humour is relatively protected from microbial formation, so high blood with low vitreous points to formation after death rather than to drinking. Answer 1 is the opposite picture: in the absorption phase blood runs ahead of vitreous, but then you would not expect putrefactive alcohols.',
+        },
+      },
+      {
+        kind: 'mc',
+        q: {
+          nl: 'Wat voegen de gevonden 1-propanol en 1-butanol en het ontbreken van ethylsulfaat toe?',
+          en: 'What do the 1-propanol and 1-butanol found, and the absent ethyl sulfate, add?',
+        },
+        options: [
+          { nl: 'Niets; het zijn toevallige verontreinigingen', en: 'Nothing; they are chance contaminants' },
+          { nl: 'Samen maken zij vorming na de dood veel waarschijnlijker', en: 'Together they make formation after death much more likely' },
+          { nl: 'Zij bewijzen dat hij sterkedrank had gedronken', en: 'They prove he had drunk spirits' },
+        ],
+        answer: 1,
+        why: {
+          nl: 'Rottingsalcoholen ontstaan bij hetzelfde microbiele proces als ethanol. Ethylsulfaat ontstaat alleen uit alcohol die het lichaam bij leven heeft verwerkt. Oshaug e.a. (2022) vonden rottingsalcoholen in 24,4% van hun gevallen, en in de ethanolpositieve gevallen was ethylsulfaat negatief in 15,3% van het bloed. Let wel: in die groep lag de bloedspiegel in 4,2% toch op 1,0 g/kg of hoger, dus geen van beide markers beslist alleen.',
+          en: 'Putrefactive alcohols arise from the same microbial process as ethanol. Ethyl sulfate only arises from alcohol the body processed while alive. Oshaug et al. (2022) found putrefactive alcohols in 24.4% of their cases, and among ethanol-positive cases ethyl sulfate was negative in 15.3% of blood samples. Note though: within that group the blood concentration was still 1.0 g/kg or higher in 4.2%, so neither marker settles it alone.',
+        },
+      },
+      {
+        kind: 'mc',
+        q: { nl: 'Wat rapporteer je over het drinken?', en: 'What do you report about the drinking?' },
+        options: [
+          { nl: 'Een bloedalcoholgehalte van 0,9 g/L ten tijde van overlijden', en: 'A blood alcohol concentration of 0.9 g/L at the time of death' },
+          { nl: 'Dat de gevonden alcohol grotendeels na de dood gevormd kan zijn en dat je het gehalte bij overlijden niet kunt vaststellen', en: 'That the alcohol found may largely have formed after death and that you cannot establish the concentration at the time of death' },
+          { nl: 'Dat hij zeker nuchter was', en: 'That he was certainly sober' },
+        ],
+        answer: 1,
+        why: {
+          nl: 'Je kunt niet uitsluiten dat hij gedronken heeft, en je kunt het ook niet aantonen. Lichamen uit het water zijn hiervoor het lastigst: verdunning, rotting en een grotere kans op microbiele vorming komen samen (Kugelberg en Jones, 2007).',
+          en: 'You cannot rule out that he had been drinking, and you cannot show it either. Bodies recovered from water are the hardest case: dilution, decomposition and a raised chance of microbial synthesis come together (Kugelberg and Jones, 2007).',
+        },
+      },
+    ],
+    lesson: {
+      nl: 'Vraag bij alcohol na de dood altijd om een tweede matrix (glasvocht) en om markers: rottingsalcoholen en ethylsulfaat.',
+      en: 'For alcohol after death, always ask for a second matrix (vitreous humour) and for markers: putrefactive alcohols and ethyl sulfate.',
+    },
+    sources: ['honey2005', 'oshaug2022', 'kugelberg2007'],
+  },
+
+  // ---------------------------------------------------------------- 5
+  {
+    id: 5,
+    drugs: ['Morphine', 'Codeine'],
+    title: { nl: 'Spuitgerei naast het bed', en: 'Injecting equipment by the bed' },
+    history: {
+      nl: 'Een man van 29 wordt dood aangetroffen in een kamer waar spuitgerei ligt. Hij gebruikte al jaren heroine en stond bekend bij de verslavingszorg. Hij was drie weken eerder uit detentie gekomen.',
+      en: 'A 29-year-old man is found dead in a room with injecting equipment. He had used heroin for years and was known to addiction services. He had come out of detention three weeks earlier.',
+    },
+    autopsy: {
+      nl: 'Zware longstuwing en oedeem, verse en oude injectieplaatsen. Geen letsel.',
+      en: 'Heavy lung congestion and oedema, fresh and old injection sites. No injury.',
+    },
+    pmi: { nl: '1 dag', en: '1 day' },
+    findings: [
+      { analyte: 'Morphine', matrix: 'fb', value: 0.42, unit: 'mg/L', note: { nl: 'totaal (vrij + geconjugeerd)', en: 'total (free + conjugated)' } },
+      { analyte: '6-monoacetylmorfine (6-MAM)', matrix: 'fb', value: 0.011, unit: 'mg/L' },
+      { analyte: '6-monoacetylmorfine (6-MAM)', matrix: 'ur', value: 0, unit: '', positive: true },
+      { analyte: 'Codeine', matrix: 'fb', value: 0.03, unit: 'mg/L' },
+    ],
+    steps: [
+      { kind: 'band', analyte: 'Morphine', value: 0.42 },
+      {
+        kind: 'mc',
+        q: { nl: 'Wat voegt 6-MAM toe dat morfine alleen niet geeft?', en: 'What does 6-MAM add that morphine alone does not?' },
+        options: [
+          { nl: 'Het toont aan dat het om heroine ging en dat de inname kort voor het overlijden lag', en: 'It shows that this was heroin and that the dose was taken shortly before death' },
+          { nl: 'Het toont aan hoeveel heroine hij heeft gebruikt', en: 'It shows how much heroin he used' },
+          { nl: 'Het toont aan dat hij morfine op recept kreeg', en: 'It shows he was prescribed morphine' },
+        ],
+        answer: 0,
+        why: {
+          nl: '6-MAM ontstaat alleen uit heroine en verdwijnt heel snel uit bloed. Aantonen ervan in bloed betekent dus heroine en een kort interval tussen inname en overlijden. De hoeveelheid volgt er niet uit. De codeine past bij codeine als bijmenging in illegale heroine.',
+          en: '6-MAM arises only from heroin and disappears from blood very quickly. Finding it in blood therefore means heroin and a short interval between dose and death. The amount does not follow from it. The codeine fits codeine as a companion substance in illicit heroin.',
+        },
+      },
+      {
+        kind: 'mc',
+        q: {
+          nl: 'De morfinespiegel ligt tussen de 90e en 95e percentiel van alle morfinegevallen. Kun je daarmee een overdosis vaststellen?',
+          en: 'The morphine concentration lies between the 90th and 95th percentiles of all morphine cases. Can you establish an overdose from that?',
+        },
+        options: [
+          { nl: 'Ja, boven de 90e percentiel is het een overdosis', en: 'Yes, above the 90th percentile it is an overdose' },
+          { nl: 'Nee, bij tolerantie zegt de spiegel alleen weinig; de omstandigheden en het sectiebeeld moeten mee', en: 'No, with tolerance the concentration alone says little; the circumstances and autopsy findings must come in' },
+          { nl: 'Nee, want morfine herverdeelt te sterk om te meten', en: 'No, because morphine redistributes too much to measure' },
+        ],
+        answer: 1,
+        why: {
+          nl: 'Launiainen en Ojanpera schrijven dat de postmortale spiegel bij sterke opioiden met misbruikpotentieel maar een beperkte rol speelt bij het vaststellen van de doodsoorzaak, juist door tolerantie. Bij morfine was in 4% van hun gevallen een dodelijke vergiftiging met morfine de hoofdbevinding. Wel is hier relevant dat tolerantie daalt na een periode zonder gebruik, zoals detentie: dat is een omstandigheid, geen meetwaarde.',
+          en: 'Launiainen and Ojanpera write that for strong opioids of abuse the post-mortem concentration plays only a limited role in assessing cause of death, precisely because of tolerance. For morphine, 4% of their cases had a fatal morphine poisoning as the main finding. What is relevant here is that tolerance falls after a period without use, such as detention: that is a circumstance, not a measurement.',
+        },
+      },
+    ],
+    lesson: {
+      nl: 'Bij opioiden bepaalt tolerantie wat een spiegel betekent. Meld de spiegel, de metabolieten en de omstandigheden, en zeg erbij wat de spiegel niet kan dragen.',
+      en: 'For opioids, tolerance decides what a concentration means. Report the concentration, the metabolites and the circumstances, and say what the concentration cannot support.',
+    },
+    sources: ['launiainen2014', 'drummer2017'],
+  },
+
+  // ---------------------------------------------------------------- 6
+  {
+    id: 6,
+    drugs: ['Oxycodone', 'Pregabalin', 'Diazepam', 'Desmethyldiazepam'],
+    title: { nl: 'Alles binnen de spiegel', en: 'Everything within range' },
+    history: {
+      nl: 'Een vrouw van 52 wordt thuis dood aangetroffen. Zij had chronische rugpijn en kreeg oxycodon en pregabaline voorgeschreven; diazepam kreeg zij van een huisgenoot. Op tafel staat een halflege fles wijn.',
+      en: 'A 52-year-old woman is found dead at home. She had chronic back pain and was prescribed oxycodone and pregabalin; the diazepam came from a housemate. A half-empty bottle of wine stands on the table.',
+    },
+    autopsy: {
+      nl: 'Longoedeem, geen letsel, geen ziekte die de dood verklaart. Er zijn geen aanwijzingen voor een grote inname: er zijn geen lege verpakkingen en de maag bevat geen resten tabletten.',
+      en: 'Pulmonary oedema, no injury, no disease that explains the death. There is no sign of a large ingestion: no empty packaging, and the stomach contains no tablet residue.',
+    },
+    pmi: { nl: '2 dagen', en: '2 days' },
+    findings: [
+      { analyte: 'Oxycodone', matrix: 'fb', value: 0.09, unit: 'mg/L' },
+      { analyte: 'Pregabalin', matrix: 'fb', value: 4.5, unit: 'mg/L' },
+      { analyte: 'Diazepam', matrix: 'fb', value: 0.35, unit: 'mg/L' },
+      { analyte: 'Desmethyldiazepam', matrix: 'fb', value: 0.5, unit: 'mg/L', note: { nl: 'metaboliet van diazepam', en: 'metabolite of diazepam' } },
+      { analyte: 'Ethanol', matrix: 'fb', value: 1.4, unit: 'g/L' },
+      { analyte: 'Ethanol', matrix: 'vh', value: 1.6, unit: 'g/L' },
+    ],
+    steps: [
+      { kind: 'band', analyte: 'Oxycodone', value: 0.09 },
+      { kind: 'band', analyte: 'Pregabalin', value: 4.5 },
+      { kind: 'band', analyte: 'Diazepam', value: 0.35 },
+      {
+        kind: 'mc',
+        q: {
+          nl: 'Geen van de afzonderlijke spiegels ligt in het gebied van dodelijke vergiftigingen met die ene stof. Wat is dan de bevinding?',
+          en: 'None of the individual concentrations lies in the range of fatal poisonings with that one drug. So what is the finding?',
+        },
+        options: [
+          { nl: 'Er is toxicologisch niets aan de hand', en: 'There is nothing of note toxicologically' },
+          { nl: 'Vier middelen die alle vier de ademhaling en het bewustzijn dempen, samen aanwezig', en: 'Four agents that all depress breathing and consciousness, present together' },
+          { nl: 'Een van de spiegels moet verkeerd gemeten zijn', en: 'One of the concentrations must have been measured wrongly' },
+        ],
+        answer: 1,
+        why: {
+          nl: 'Een opioid, een gabapentinoide, een benzodiazepine en alcohol dempen alle vier het centrale zenuwstelsel. De bevinding is de combinatie, niet een afzonderlijke spiegel. Bij pregabaline was in 12% van de Finse gevallen een dodelijke vergiftiging met deze stof de hoofdbevinding, vaak naast opioiden.',
+          en: 'An opioid, a gabapentinoid, a benzodiazepine and alcohol all depress the central nervous system. The finding is the combination, not any single concentration. For pregabalin, 12% of the Finnish cases had a fatal poisoning with this drug as the main finding, often alongside opioids.',
+        },
+      },
+      {
+        kind: 'mc',
+        q: {
+          nl: 'Het glasvocht bevat 1,6 g/L alcohol tegen 1,4 g/L in bloed. Wat zegt dat hier?',
+          en: 'The vitreous contains 1.6 g/L alcohol against 1.4 g/L in blood. What does that say here?',
+        },
+        options: [
+          { nl: 'Dat de alcohol na de dood gevormd is', en: 'That the alcohol formed after death' },
+          { nl: 'Dat dit past bij gedronken alcohol, in de fase na de opname', en: 'That this fits ingested alcohol, in the phase after absorption' },
+          { nl: 'Dat het glasvocht vervuild is', en: 'That the vitreous is contaminated' },
+        ],
+        answer: 1,
+        why: {
+          nl: 'Een glasvocht dat iets boven het bloed ligt is juist het gewone beeld bij gedronken alcohol: in 71% van de alcoholpositieve gevallen lag glasvocht hoger, gemiddeld ongeveer 16% (Honey e.a. 2005). Vergelijk dit met casus 4, waar glasvocht ver onder het bloed lag.',
+          en: 'Vitreous slightly above blood is the ordinary picture for ingested alcohol: in 71% of alcohol-positive cases vitreous was higher, on average by about 16% (Honey et al. 2005). Compare this with case 4, where vitreous was far below blood.',
+        },
+      },
+    ],
+    lesson: {
+      nl: 'Toets niet alleen stof voor stof. Een combinatie van dempende middelen is zelf de bevinding, ook als elke spiegel afzonderlijk gewoon lijkt.',
+      en: 'Do not test only drug by drug. A combination of depressant agents is itself the finding, even when each concentration on its own looks ordinary.',
+    },
+    sources: ['launiainen2014', 'honey2005'],
+  },
+
+  // ---------------------------------------------------------------- 7
+  {
+    id: 7,
+    drugs: ['Paracetamol'],
+    title: { nl: 'Vier dagen later', en: 'Four days later' },
+    history: {
+      nl: 'Een persoon van 23 meldt zich op de spoedeisende hulp en vertelt ongeveer 30 uur eerder een onbekend aantal paracetamoltabletten te hebben ingenomen. Ondanks behandeling overlijdt deze persoon op dag vier aan leverfalen. De behandelaars vragen of de toxicologie de inname kan onderbouwen.',
+      en: 'A 23-year-old presents at the emergency department and says they took an unknown number of paracetamol tablets about 30 hours earlier. Despite treatment they die on day four of liver failure. The clinicians ask whether toxicology can support the ingestion.',
+    },
+    autopsy: {
+      nl: 'Uitgebreide levercelversterf. Het ziekenhuis heeft het plasmamonster van de opname bewaard.',
+      en: 'Extensive liver cell death. The hospital kept the admission plasma sample.',
+    },
+    pmi: { nl: '1 dag na overlijden, 5 dagen na de inname', en: '1 day after death, 5 days after the ingestion' },
+    findings: [
+      { analyte: 'Paracetamol', matrix: 'am', value: 42, unit: 'mg/L', note: { nl: 'plasma bij opname, 30 uur na inname', en: 'plasma on admission, 30 h after ingestion' } },
+      { analyte: 'ALAT', matrix: 'am', value: 4100, unit: 'U/L', note: { nl: 'bij opname', en: 'on admission' } },
+      { analyte: 'Paracetamol', matrix: 'fb', value: 5, unit: 'mg/L', below: true, note: { nl: 'onder de bepaalbaarheidsgrens', en: 'below the limit of quantification' } },
+    ],
+    steps: [
+      {
+        kind: 'calc',
+        q: {
+          nl: 'Neem voor deze opgave aan dat paracetamol een halfwaardetijd van 4 uur heeft (gegeven van de casus). Reken de spiegel van 42 mg/L, 30 uur na inname, terug naar het moment van inname. Antwoord in mg/L.',
+          en: 'For this exercise, take paracetamol to have a half-life of 4 hours (given by the case). Back-calculate the 42 mg/L measured 30 h after ingestion to the moment of ingestion. Answer in mg/L.',
+        },
+        answer: 7603, tol: 400, unit: 'mg/L',
+        hint: { nl: 'C0 = Ct x 2^(t / t1/2)', en: 'C0 = Ct x 2^(t / t-half)' },
+        why: {
+          nl: '42 x 2^(30/4) = 42 x 181 = ongeveer 7600 mg/L. Dat is een onmogelijke spiegel: er is geen mens met 7,6 gram paracetamol per liter bloed.',
+          en: '42 x 2^(30/4) = 42 x 181 = about 7,600 mg/L. That is an impossible concentration: nobody has 7.6 grams of paracetamol per litre of blood.',
+        },
+      },
+      {
+        kind: 'mc',
+        q: { nl: 'Waarom loopt die terugrekening zo mis?', en: 'Why does that back-calculation go so wrong?' },
+        options: [
+          { nl: 'Er is een rekenfout gemaakt', en: 'An arithmetic mistake was made' },
+          { nl: 'De aannames kloppen niet: bij een overdosis is de afbraak verzadigd en bij leverschade loopt de halfwaardetijd juist op, en het opgegeven tijdstip is onzeker', en: 'The assumptions do not hold: in overdose the metabolism is saturated and in liver injury the half-life lengthens, and the stated time is uncertain' },
+          { nl: 'Paracetamol volgt geen eerste-orde kinetiek bij therapeutisch gebruik', en: 'Paracetamol does not follow first-order kinetics at therapeutic doses' },
+        ],
+        answer: 1,
+        why: {
+          nl: 'Een vaste halfwaardetijd geldt voor eerste-orde eliminatie bij een intacte lever. Bij een overdosis en bij levercelversterf gaat dat niet op, en het tijdstip van inname berust alleen op wat de patient zelf zei. Terugrekenen over vele halfwaardetijden vergroot elke fout exponentieel.',
+          en: 'A fixed half-life holds for first-order elimination with an intact liver. In overdose and with liver cell death that does not hold, and the time of ingestion rests only on what the patient said. Back-calculating over many half-lives magnifies every error exponentially.',
+        },
+      },
+      {
+        kind: 'mc',
+        q: {
+          nl: 'In het postmortale femorale bloed is paracetamol niet meer aantoonbaar. Sluit dat paracetamol als doodsoorzaak uit?',
+          en: 'Paracetamol is no longer detectable in the post-mortem femoral blood. Does that rule out paracetamol as the cause of death?',
+        },
+        options: [
+          { nl: 'Ja, zonder stof geen vergiftiging', en: 'Yes, no substance means no poisoning' },
+          { nl: 'Nee, de schade is het bewijs; de stof is in vijf dagen uitgescheiden en het monster van de opname draagt de inname', en: 'No, the damage is the evidence; the drug was cleared over five days, and the admission sample carries the ingestion' },
+          { nl: 'Nee, maar alleen als je ook hartbloed meet', en: 'No, but only if you also measure heart blood' },
+        ],
+        answer: 1,
+        why: {
+          nl: 'Hierom is het bewaarde ziekenhuismonster goud waard. De postmortale meting is hier het minst informatieve getal van de drie; de 42 mg/L bij opname en de leverschade dragen de conclusie.',
+          en: 'This is why the retained hospital sample is worth its weight in gold. The post-mortem measurement is the least informative of the three numbers here; the 42 mg/L on admission and the liver damage carry the conclusion.',
+        },
+      },
+    ],
+    lesson: {
+      nl: 'Terugrekenen met een halfwaardetijd is alleen zinvol over een kort interval, bij eerste-orde eliminatie en met een betrouwbaar tijdstip. Vraag altijd naar bewaarde ziekenhuismonsters.',
+      en: 'Back-calculating with a half-life only makes sense over a short interval, with first-order elimination and a reliable time point. Always ask after retained hospital samples.',
+    },
+    sources: ['launiainen2014', 'ferner2008'],
+  },
+
+  // ---------------------------------------------------------------- 8
+  {
+    id: 8,
+    drugs: ['Fentanyl'],
+    title: { nl: 'Pleister op de arm', en: 'Patch on the arm' },
+    history: {
+      nl: 'Een vrouw van 79 met uitgezaaide kanker wordt thuis dood gevonden. Zij gebruikte al vier maanden fentanylpleisters tegen de pijn, en de pleister zit nog op haar bovenarm. De huisarts twijfelt of de pleister haar fataal is geworden.',
+      en: 'A 79-year-old woman with metastatic cancer is found dead at home. She had used fentanyl patches for pain for four months, and the patch is still on her upper arm. Her GP wonders whether the patch killed her.',
+    },
+    autopsy: {
+      nl: 'Uitgebreide tumorgroei. Een pleister op de bovenarm, geen tweede pleister gevonden, geen letsel.',
+      en: 'Extensive tumour growth. One patch on the upper arm, no second patch found, no injury.',
+    },
+    pmi: { nl: '2 dagen', en: '2 days' },
+    findings: [
+      { analyte: 'Fentanyl', matrix: 'fb', value: 0.009, unit: 'mg/L' },
+      { analyte: 'Fentanyl', matrix: 'hb', value: 0.021, unit: 'mg/L' },
+    ],
+    steps: [
+      { kind: 'band', analyte: 'Fentanyl', value: 0.009 },
+      {
+        kind: 'ratio',
+        label: { nl: 'hart/femoraal (C/P)', en: 'heart/femoral (C/P)' },
+        num: 0.021, den: 0.009, answer: 2.33, tol: 0.2,
+        q: { nl: 'Reken de C/P uit.', en: 'Work out the C/P.' },
+        follow: {
+          q: { nl: 'Welke fout had je gemaakt door het hartbloed te rapporteren?', en: 'What error would reporting the heart blood have introduced?' },
+          options: [
+            { nl: 'Geen; beide monsters zijn gelijkwaardig', en: 'None; the two samples are equivalent' },
+            { nl: 'Je had een spiegel boven de 90e percentiel gerapporteerd in plaats van een spiegel rond de mediaan', en: 'You would have reported a concentration above the 90th percentile instead of one near the median' },
+            { nl: 'Je had de pleister ten onrechte vrijgepleit', en: 'You would have wrongly cleared the patch' },
+          ],
+          answer: 1,
+          why: {
+            nl: 'De 90e percentiel voor fentanyl in femoraal bloed is 0,023 mg/L en de mediaan 0,0058 mg/L. Met het hartbloed (0,021) zou je vlak onder de 90e percentiel uitkomen, met het femorale bloed (0,009) net boven de mediaan. Dat is precies het verschil tussen "hoog" en "gewoon" opschrijven.',
+            en: 'The 90th percentile for fentanyl in femoral blood is 0.023 mg/L and the median 0.0058 mg/L. With the heart blood (0.021) you would land just under the 90th percentile, with the femoral blood (0.009) just above the median. That is exactly the difference between writing "high" and writing "ordinary".',
+          },
+        },
+      },
+      {
+        kind: 'mc',
+        q: { nl: 'Wat is je conclusie?', en: 'What is your conclusion?' },
+        options: [
+          { nl: 'De spiegel past bij voortgezet pleistergebruik door een tolerante patient en draagt geen vergiftiging', en: 'The concentration fits continued patch use by a tolerant patient and does not support a poisoning' },
+          { nl: 'Elke fentanylspiegel boven de therapeutische plasmaspiegel is dodelijk', en: 'Any fentanyl concentration above the therapeutic plasma range is fatal' },
+          { nl: 'Zonder te weten hoeveel pleisters zij droeg kun je niets zeggen', en: 'Without knowing how many patches she wore you can say nothing' },
+        ],
+        answer: 0,
+        why: {
+          nl: 'Bij fentanyl was in 12% van de Finse gevallen een dodelijke vergiftiging de hoofdbevinding, dus de stof is niet onschuldig. Maar bij iemand die er vier maanden aan gewend is, past deze spiegel bij gewoon gebruik. Het aantal pleisters blijft wel een vraag voor de plaats delict, en dat is precies het soort gegeven dat de toxicoloog nodig heeft.',
+          en: 'For fentanyl, 12% of the Finnish cases had a fatal poisoning as the main finding, so the drug is not harmless. But in someone used to it for four months this concentration fits ordinary use. The number of patches does remain a question for the scene, and that is exactly the sort of information the toxicologist needs.',
+        },
+      },
+    ],
+    lesson: {
+      nl: 'Bij sterke opioiden beslist de context: tolerantie, het aantal pleisters en het monster waaruit je meet.',
+      en: 'For strong opioids the context decides: tolerance, the number of patches, and which sample you measure from.',
+    },
+    sources: ['launiainen2014', 'concheiro2018'],
+  },
+];
+
+globalThis.CASES = CASES;
+</script>
+<script>
+'use strict';
+// The sums of this tool, kept apart from the screen so that test.js can check them.
+
+const Calc = {
+  // Looks a drug up in the reference table (data.js), case-insensitively.
+  ref(drug) {
+    const key = String(drug).trim().toLowerCase();
+    return REF.find((r) => r.drug.toLowerCase() === key) || null;
+  },
+
+  // Where a femoral blood concentration falls in the reference distribution.
+  // The four names are a reading aid of this tool, derived from the
+  // percentiles in the table; they are not an official classification.
+  //   median = at or below the median
+  //   above  = above the median, up to the 90th percentile
+  //   high   = above the 90th, up to the 97.5th percentile
+  //   fatal  = above the 97.5th percentile
+  band(drug, value) {
+    const r = Calc.ref(drug);
+    if (!r || typeof value !== 'number' || !isFinite(value)) return null;
+    if (value <= r.median) return 'median';
+    if (value <= r.p90) return 'above';
+    if (value <= r.p975) return 'high';
+    return 'fatal';
+  },
+  bands: ['median', 'above', 'high', 'fatal'],
+
+  // First-order elimination backwards: C0 = Ct * 2^(t / tHalf).
+  // Returns null when the inputs cannot give an answer.
+  backCalculate(measured, hours, halfLife) {
+    if (![measured, hours, halfLife].every((n) => typeof n === 'number' && isFinite(n))) return null;
+    if (measured < 0 || hours < 0 || halfLife <= 0) return null;
+    const halves = hours / halfLife;
+    return { halves, start: measured * Math.pow(2, halves) };
+  },
+
+  // Forwards, for drawing the curve: C(t) = C0 * 0.5^(t / tHalf).
+  decay(start, hours, halfLife) {
+    if (![start, hours, halfLife].every((n) => typeof n === 'number' && isFinite(n)) || halfLife <= 0) return null;
+    return start * Math.pow(0.5, hours / halfLife);
+  },
+
+  ratio(a, b) {
+    if (![a, b].every((n) => typeof n === 'number' && isFinite(n)) || b <= 0 || a < 0) return null;
+    return a / b;
+  },
+
+  // C/P: central (heart) over peripheral (femoral) blood. Around 1 means no
+  // sign of redistribution between the two sites; clearly above 1 fits
+  // redistribution towards the central blood.
+  readCp(cp) {
+    if (cp === null) return null;
+    if (cp < 0.8) return 'cp_low';
+    if (cp <= 1.2) return 'cp_one';
+    return 'cp_high';
+  },
+
+  // L/P: liver over peripheral blood, with the bands of McIntyre 2014
+  // (below 5 little or no redistribution, above 20-30 marked redistribution).
+  readLp(lp) {
+    if (lp === null) return null;
+    if (lp < 5) return 'lp_low';
+    if (lp <= 20) return 'lp_mid';
+    return 'lp_high';
+  },
+
+  // Concentration units, all as a factor towards mg/L.
+  units: { 'mg/L': 1, 'ug/mL': 1, 'ug/L': 1e-3, 'ng/mL': 1e-3, 'ng/L': 1e-6, 'g/L': 1e3, 'mg/kg': 1 },
+  convert(value, from, to) {
+    const [a, b] = [Calc.units[from], Calc.units[to]];
+    if (typeof value !== 'number' || !isFinite(value) || !a || !b) return null;
+    return (value * a) / b;
+  },
+
+  // Is a typed answer close enough to the expected one?
+  near(given, expected, tol) {
+    return typeof given === 'number' && isFinite(given) && Math.abs(given - expected) <= tol;
+  },
+
+  // Points: one per question, one per follow-up question.
+  maxScore(kase) {
+    return kase.steps.reduce((n, s) => n + 1 + (s.follow ? 1 : 0), 0);
+  },
+
+  // A short code so that a finished case can be found back, e.g. "3-0418".
+  // Built from the case number and the answers given, so the same run of
+  // answers always gives the same code.
+  code(caseId, answers) {
+    let h = 7;
+    for (const a of answers) h = (h * 31 + String(a).split('').reduce((x, c) => (x * 33 + c.charCodeAt(0)) % 99991, 5)) % 99991;
+    return `${caseId}-${String(h % 10000).padStart(4, '0')}`;
+  },
+};
+
+globalThis.Calc = Calc;
+if (typeof module !== 'undefined') module.exports = Calc;
+</script>
+<script>
+'use strict';
+// All text of this tool, Dutch and English. Shared wording is in kit-text.js.
+
+const TEXT = {
+  nl: {
+    app: 'Toxicologie-oefencases',
+    tagline: 'Spiegels, halfwaardetijd en postmortale verandering oefenen op verzonnen zaken',
+    limits: [
+      'Alle personen, plaatsen en omstandigheden in de cases zijn verzonnen. De referentiewaarden komen uit de literatuur en zijn echt.',
+      'De vier banden (mediaan, verhoogd, hoog, vergiftigingsgebied) zijn een leeshulp die uit de percentielen is afgeleid, geen officiele indeling.',
+      'De naslagtabel geldt voor femoraal veneus bloed uit Finse obducties, 2000-2010. Andere matrices, andere landen en andere methoden geven andere getallen.',
+      'Dit is lesmateriaal. Het vervangt geen rapport van een toxicoloog en is niet geschikt voor echte zaken.',
+      'De tool is niet beoordeeld door een forensisch toxicoloog.',
+    ],
+
+    // tabs
+    tabCases: 'Cases',
+    tabCalc: 'Rekenhulp',
+    tabRef: 'Naslag',
+    tabNotes: 'Uitleg',
+    tabSources: 'Bronnen',
+
+    // cases
+    casePick: 'Kies een case',
+    caseOf: 'Case {n} van {total}',
+    history: 'Toedracht',
+    autopsy: 'Sectie',
+    pmiLabel: 'Postmortaal interval',
+    report: 'Uitslag van het laboratorium',
+    analyte: 'Stof',
+    matrix: 'Matrix',
+    result: 'Uitslag',
+    question: 'Vraag {n} van {total}',
+    check: 'Nakijken',
+    next: 'Volgende vraag',
+    nextCase: 'Volgende case',
+    restart: 'Opnieuw',
+    correct: 'Goed',
+    wrong: 'Niet goed',
+    yourAnswer: 'Jouw antwoord',
+    rightAnswer: 'Het antwoord',
+    lesson: 'Waar het om gaat',
+    caseDone: 'Case afgerond',
+    score: '{got} van {max} punten',
+    scoreAll: 'Totaal: {got} van {max} punten, afgeronde cases: {n}',
+    hint: 'Formule',
+    showRef: 'Toon de referentiewaarden van deze stof',
+    refFor: 'Referentie voor {drug} in femoraal bloed',
+    caseSources: 'Bronnen bij deze case',
+
+    // band question
+    bandQ: 'Waar ligt {drug} {value} mg/L in femoraal bloed, vergeleken met alle {n} gevallen in de referentiereeks?',
+    band_median: 'Op of onder de mediaan',
+    band_above: 'Boven de mediaan, onder de 90e percentiel',
+    band_high: 'Tussen de 90e en de 97,5e percentiel',
+    band_fatal: 'Boven de 97,5e percentiel',
+    bandWhy_median: '{drug} {value} mg/L ligt op of onder de mediaan van {median} mg/L. Dat is de gewone postmortale spiegel: de helft van alle gevallen in de reeks zit hieronder, en die reeks bestaat grotendeels uit sterfgevallen die niet door deze stof kwamen.',
+    bandWhy_above: '{drug} {value} mg/L ligt boven de mediaan ({median} mg/L) maar onder de 90e percentiel ({p90} mg/L). Zulke spiegels komen gewoon voor bij mensen die niet aan deze stof zijn overleden.',
+    bandWhy_high: '{drug} {value} mg/L ligt tussen de 90e percentiel ({p90} mg/L) en de 97,5e percentiel ({p975} mg/L). Hoog, maar de reeks bevat hier ook niet-vergiftigingen.',
+    bandWhy_fatal: '{drug} {value} mg/L ligt boven de 97,5e percentiel ({p975} mg/L). In deze bovenste staart zitten de dodelijke vergiftigingen; bij {drug} was in {fatal}% van alle gevallen een dodelijke vergiftiging met deze stof de hoofdbevinding.',
+    bandCare: 'Let op: deze banden zeggen waar een spiegel ligt in een verdeling, niet of iemand aan de stof is overleden. Dat laatste volgt pas uit spiegel, omstandigheden en sectie samen.',
+
+    // matrices
+    m_fb: 'femoraal bloed',
+    m_hb: 'hartbloed',
+    m_liver: 'lever',
+    m_ur: 'urine',
+    m_vh: 'glasvocht',
+    m_am: 'plasma bij leven',
+    belowLoq: 'onder de bepaalbaarheidsgrens',
+    detected: 'aangetoond',
+
+    // calculators
+    calcHalf: 'Terugrekenen met een halfwaardetijd',
+    calcHalfIntro: 'Eerste-orde eliminatie: C0 = Ct x 2^(t / t1/2). Vul de gemeten spiegel in, de tijd die sinds de inname verstreken is en de halfwaardetijd. De halfwaardetijd moet je zelf opzoeken; deze tool bevat er geen, omdat die per persoon en per situatie verschilt.',
+    measured: 'Gemeten spiegel',
+    elapsed: 'Verstreken tijd (uur)',
+    halfLife: 'Halfwaardetijd (uur)',
+    backCalc: 'Spiegel bij t = 0',
+    halves: 'halfwaardetijden',
+    calcHalfWarn: 'Waarschuwingen bij elke uitkomst hierboven:',
+    halfWarnings: [
+      'Bij een overdosis is de afbraak vaak verzadigd. De eliminatie verloopt dan niet eerste-orde en de halfwaardetijd is langer dan in de bijsluiter staat.',
+      'Bij lever- of nierschade loopt de halfwaardetijd op, soms met een factor.',
+      'Het tijdstip van inname berust meestal op wat iemand zelf zegt of op een schatting.',
+      'Over meer dan ongeveer drie halfwaardetijden groeit elke fout exponentieel mee.',
+      'Een spiegel na de dood is geen spiegel bij leven: herverdeling en de plaats van afname veranderen het getal (Ferner 2008).',
+      'In de opnamefase stijgt de spiegel nog. Terugrekenen veronderstelt dat het maximum al voorbij is.',
+    ],
+    calcRatio: 'Herverdelingsverhoudingen',
+    calcRatioIntro: 'Vul twee spiegels van dezelfde stof in. C/P vergelijkt centraal (hart)bloed met perifeer (femoraal) bloed. L/P vergelijkt lever met femoraal bloed.',
+    central: 'Hartbloed (mg/L)',
+    periph: 'Femoraal bloed (mg/L)',
+    liverC: 'Lever (mg/kg)',
+    cpRatio: 'C/P',
+    lpRatio: 'L/P',
+    cp_low: 'Onder 1: de spiegel in het hart ligt lager dan perifeer.',
+    cp_one: 'Rond 1: geen aanwijzing voor herverdeling tussen deze twee plaatsen.',
+    cp_high: 'Boven 1: past bij herverdeling naar het centrale bloed. Ga uit van het femorale bloed.',
+    lp_low: 'Onder 5: nauwelijks of geen herverdeling (McIntyre 2014).',
+    lp_mid: 'Tussen 5 en 20: geen duidelijke uitspraak (McIntyre 2014).',
+    lp_high: 'Boven 20-30: aanleg voor forse herverdeling (McIntyre 2014).',
+    ratioCare: 'Een verhouding is een aanwijzing over de stof, geen bewijs over deze zaak. Zowel C/P als L/P varieren sterk tussen zaken.',
+    calcUnits: 'Eenheden omrekenen',
+    calcUnitsIntro: 'Zelfde getal, andere eenheid. mg/L is hetzelfde als ug/mL, en ng/mL is hetzelfde als ug/L.',
+    value: 'Waarde',
+    from: 'Van',
+    to: 'Naar',
+
+    // notes
+    notesTitle: 'Wat je moet weten voordat je een spiegel uitlegt',
+    n1h: 'Klinisch plasma is geen postmortaal bloed',
+    n1: 'Therapeutische spiegels zijn gemeten in plasma bij levende patienten. Na de dood is bloed geen plasma meer, en bij veel basische stoffen ligt de gewone postmortale spiegel al boven de klinische bovengrens. Van de 129 stoffen in de tabel had 47% een mediaan binnen de therapeutische plasmaspiegel, 17% eronder en 35% erboven. Voor hydroxychloroquine is die verhouding 100, voor promazine 24 en voor levomepromazine 16.',
+    n2h: 'Postmortale herverdeling',
+    n2: 'Na de dood komt stof vrij uit voorraden in maag, darm, lever, longen en hartspier, en later verandert rotting het beeld verder. De spiegel hangt daardoor af van waar en wanneer je afneemt. Femoraal veneus bloed verandert het minst en is sinds de jaren negentig de standaard voor kwantitatieve uitspraken. Of een stof gevoelig is voor herverdeling hangt samen met haar eigenschappen: basisch, vetoplosbaar, weinig eiwitgebonden en een hoog verdelingsvolume. Maar Launiainen en Ojanpera vonden geen duidelijk verband tussen het verdelingsvolume en de verhouding postmortaal bloed / therapeutisch plasma, dus je kunt het niet uit het verdelingsvolume alleen voorspellen.',
+    n3h: 'Tolerantie',
+    n3: 'Bij opioiden, benzodiazepinen en amfetamine bepaalt gewenning in hoge mate wat een spiegel betekent. Dezelfde spiegel kan bij de ene persoon dodelijk zijn en bij de andere passen bij dagelijks gebruik. Daarom speelt de spiegel bij sterke opioiden maar een beperkte rol bij het vaststellen van de doodsoorzaak.',
+    n4h: 'Metabolieten en verhoudingen',
+    n4: 'De verhouding tussen moederstof en metaboliet helpt onderscheid te maken tussen kort geleden innemen en langer gebruik. 6-MAM toont heroine aan en wijst op een kort interval. Bij tricyclische antidepressiva en codeine telt de werkzame metaboliet mee in het effect.',
+    n5h: 'Alcohol na de dood',
+    n5: 'Alcohol kan na de dood door micro-organismen ontstaan, zeker bij rotting, bij lichamen uit het water en bij letsel aan de buikorganen. Glasvocht is relatief beschermd en is daarom een nuttig tweede monster: bij gedronken alcohol ligt glasvocht meestal iets boven het bloed. Rottingsalcoholen (1-propanol, 1-butanol) en ethylsulfaat helpen onderscheiden, maar geen van beide beslist alleen.',
+    n6h: 'Wat een spiegel niet kan',
+    n6: 'Een spiegel kan niet zeggen hoeveel iemand heeft ingenomen, en meestal ook niet wanneer. Lijsten met "dodelijke spiegels" zijn misleidend, onder meer doordat juist hoge waarden eerder gepubliceerd worden. Schrijf op wat de spiegel wel draagt en wat niet.',
+
+    // sources
+    refMedian: 'mediaan',
+    refTher: 'therapeutisch plasma',
+    refFatal: '% fataal',
+    refRel: 'verhouding',
+
+    sourcesIntro: 'Alles wat deze tool aan getallen en grenzen gebruikt, komt uit deze publicaties. De cases zelf zijn verzonnen.',
+    usedFor: 'Waarvoor',
+    licence: 'Licentie',
+  },
+
+  en: {
+    app: 'Toxicology practice cases',
+    tagline: 'Practise concentrations, half-life and post-mortem change on invented cases',
+    limits: [
+      'Every person, place and circumstance in the cases is invented. The reference values come from the literature and are real.',
+      'The four bands (median, raised, high, poisoning range) are a reading aid derived from the percentiles, not an official classification.',
+      'The reference table holds for femoral venous blood from Finnish autopsies, 2000-2010. Other matrices, other countries and other methods give other numbers.',
+      'This is teaching material. It does not replace a toxicologist\u2019s report and is not fit for real casework.',
+      'The tool has not been reviewed by a forensic toxicologist.',
+    ],
+
+    tabCases: 'Cases',
+    tabCalc: 'Calculators',
+    tabRef: 'Reference',
+    tabNotes: 'Notes',
+    tabSources: 'Sources',
+
+    casePick: 'Pick a case',
+    caseOf: 'Case {n} of {total}',
+    history: 'Circumstances',
+    autopsy: 'Autopsy',
+    pmiLabel: 'Post-mortem interval',
+    report: 'Laboratory report',
+    analyte: 'Analyte',
+    matrix: 'Matrix',
+    result: 'Result',
+    question: 'Question {n} of {total}',
+    check: 'Check',
+    next: 'Next question',
+    nextCase: 'Next case',
+    restart: 'Start again',
+    correct: 'Correct',
+    wrong: 'Not right',
+    yourAnswer: 'Your answer',
+    rightAnswer: 'The answer',
+    lesson: 'The point',
+    caseDone: 'Case finished',
+    score: '{got} of {max} points',
+    scoreAll: 'Total: {got} of {max} points, cases finished: {n}',
+    hint: 'Formula',
+    showRef: 'Show the reference values for this drug',
+    refFor: 'Reference for {drug} in femoral blood',
+    caseSources: 'Sources for this case',
+
+    bandQ: 'Where does {drug} {value} mg/L in femoral blood fall, compared with all {n} cases in the reference series?',
+    band_median: 'At or below the median',
+    band_above: 'Above the median, below the 90th percentile',
+    band_high: 'Between the 90th and the 97.5th percentile',
+    band_fatal: 'Above the 97.5th percentile',
+    bandWhy_median: '{drug} {value} mg/L is at or below the median of {median} mg/L. That is the ordinary post-mortem concentration: half of all cases in the series sit below it, and that series consists largely of deaths not caused by this drug.',
+    bandWhy_above: '{drug} {value} mg/L is above the median ({median} mg/L) but below the 90th percentile ({p90} mg/L). Such concentrations occur routinely in people who did not die of this drug.',
+    bandWhy_high: '{drug} {value} mg/L lies between the 90th percentile ({p90} mg/L) and the 97.5th percentile ({p975} mg/L). High, but the series contains non-poisonings here too.',
+    bandWhy_fatal: '{drug} {value} mg/L is above the 97.5th percentile ({p975} mg/L). The fatal poisonings sit in this upper tail; for {drug}, {fatal}% of all cases had a fatal poisoning with this drug as the main finding.',
+    bandCare: 'Note: these bands say where a concentration falls in a distribution, not whether someone died of the drug. That follows only from the concentration, the circumstances and the autopsy together.',
+
+    m_fb: 'femoral blood',
+    m_hb: 'heart blood',
+    m_liver: 'liver',
+    m_ur: 'urine',
+    m_vh: 'vitreous humour',
+    m_am: 'plasma in life',
+    belowLoq: 'below the limit of quantification',
+    detected: 'detected',
+
+    calcHalf: 'Back-calculating with a half-life',
+    calcHalfIntro: 'First-order elimination: C0 = Ct x 2^(t / t-half). Enter the measured concentration, the time elapsed since the dose and the half-life. You have to look the half-life up yourself; this tool carries none, because it differs per person and per situation.',
+    measured: 'Measured concentration',
+    elapsed: 'Time elapsed (hours)',
+    halfLife: 'Half-life (hours)',
+    backCalc: 'Concentration at t = 0',
+    halves: 'half-lives',
+    calcHalfWarn: 'Warnings that apply to every result above:',
+    halfWarnings: [
+      'In overdose the metabolism is often saturated. Elimination is then not first-order and the half-life is longer than the label says.',
+      'With liver or kidney damage the half-life lengthens, sometimes several-fold.',
+      'The time of the dose usually rests on what someone said or on an estimate.',
+      'Beyond about three half-lives, every error grows exponentially with the calculation.',
+      'A concentration after death is not a concentration in life: redistribution and the sampling site change the number (Ferner 2008).',
+      'During absorption the concentration is still rising. Back-calculation assumes the peak has passed.',
+    ],
+    calcRatio: 'Redistribution ratios',
+    calcRatioIntro: 'Enter two concentrations of the same drug. C/P compares central (heart) blood with peripheral (femoral) blood. L/P compares liver with femoral blood.',
+    central: 'Heart blood (mg/L)',
+    periph: 'Femoral blood (mg/L)',
+    liverC: 'Liver (mg/kg)',
+    cpRatio: 'C/P',
+    lpRatio: 'L/P',
+    cp_low: 'Below 1: the heart concentration is lower than the peripheral one.',
+    cp_one: 'Around 1: no indication of redistribution between these two sites.',
+    cp_high: 'Above 1: fits redistribution towards the central blood. Go on the femoral blood.',
+    lp_low: 'Below 5: little or no redistribution (McIntyre 2014).',
+    lp_mid: 'Between 5 and 20: no clear statement (McIntyre 2014).',
+    lp_high: 'Above 20-30: prone to marked redistribution (McIntyre 2014).',
+    ratioCare: 'A ratio is an indication about the drug, not proof about this case. Both C/P and L/P vary widely between cases.',
+    calcUnits: 'Converting units',
+    calcUnitsIntro: 'Same number, different unit. mg/L is the same as ug/mL, and ng/mL is the same as ug/L.',
+    value: 'Value',
+    from: 'From',
+    to: 'To',
+
+    notesTitle: 'What to know before you explain a concentration',
+    n1h: 'Clinical plasma is not post-mortem blood',
+    n1: 'Therapeutic ranges were measured in plasma from living patients. After death, blood is no longer plasma, and for many basic drugs the ordinary post-mortem concentration already sits above the clinical upper limit. Of the 129 drugs in the table, 47% had a median inside the therapeutic plasma range, 17% below it and 35% above it. For hydroxychloroquine that relationship is 100, for promazine 24 and for levomepromazine 16.',
+    n2h: 'Post-mortem redistribution',
+    n2: 'After death, drug is released from reservoirs in the stomach, bowel, liver, lungs and heart muscle, and later putrefaction changes the picture further. The concentration therefore depends on where and when you sample. Femoral venous blood changes least and has been the standard for quantitative statements since the 1990s. Whether a drug is prone to redistribution goes with its properties: basic, lipophilic, little protein binding and a high volume of distribution. But Launiainen and Ojanpera found no clear link between the volume of distribution and the post-mortem blood / therapeutic plasma relationship, so you cannot predict it from the volume of distribution alone.',
+    n3h: 'Tolerance',
+    n3: 'For opioids, benzodiazepines and amphetamine, habituation largely decides what a concentration means. The same concentration can be fatal in one person and fit daily use in another. That is why for strong opioids the concentration plays only a limited part in establishing the cause of death.',
+    n4h: 'Metabolites and ratios',
+    n4: 'The ratio of parent drug to metabolite helps separate a recent dose from longer use. 6-MAM shows heroin and points to a short interval. For tricyclic antidepressants and codeine, the active metabolite counts towards the effect.',
+    n5h: 'Alcohol after death',
+    n5: 'Alcohol can form after death through micro-organisms, certainly with putrefaction, in bodies recovered from water and with injury to the abdominal organs. Vitreous humour is relatively protected and is therefore a useful second sample: with ingested alcohol, vitreous usually sits slightly above blood. Putrefactive alcohols (1-propanol, 1-butanol) and ethyl sulfate help to tell the two apart, but neither settles it alone.',
+    n6h: 'What a concentration cannot do',
+    n6: 'A concentration cannot say how much someone took, and usually not when either. Compilations of "lethal concentrations" are misleading, partly because high values are the ones that get published. Write down what the concentration does support and what it does not.',
+
+    refMedian: 'median',
+    refTher: 'therapeutic plasma',
+    refFatal: '% fatal',
+    refRel: 'relationship',
+
+    sourcesIntro: 'Every number and threshold this tool uses comes from these publications. The cases themselves are invented.',
+    usedFor: 'Used for',
+    licence: 'Licence',
+  },
+};
+
+globalThis.TEXT = TEXT;
+</script>
+<script>
+'use strict';
+// The screen of the toxicology practice tool. kit.js supplies $, el, t, num,
+// recall, remember and start(); calc.js does the sums; cases.js holds the cases.
+
+let pane = recall('pane', 'cases');
+let caseIdx = 0;          // which case is open
+let stepIdx = 0;          // which question of that case
+let given = null;         // the answer typed or picked for the open question
+let checked = false;      // has the open question been checked?
+let answers = [];         // the answers of this run, for the case code
+let points = 0;           // points of this case
+let done = recall('done', {}); // case id -> points, kept between visits
+
+const txt = (o) => (o && typeof o === 'object' ? o[lang] ?? o.nl : o);
+const kase = () => CASES[caseIdx];
+const step = () => kase().steps[stepIdx];
+
+// ---------------------------------------------------------------- panes
+function showPane() {
+  for (const b of document.querySelectorAll('.tab')) b.classList.toggle('on', b.dataset.pane === pane);
+  for (const p of document.querySelectorAll('main .pane')) p.hidden = p.id !== `pane-${pane}`;
+}
+
+// ---------------------------------------------------------------- cases
+function startCase(i) {
+  caseIdx = i;
+  stepIdx = 0;
+  given = null;
+  checked = false;
+  answers = [];
+  points = 0;
+  for (const st of CASES[i].steps) if (st.follow) { delete st.follow.asked; delete st.follow.answered; }
+  render();
+}
+
+function renderDossier() {
+  const c = kase();
+  $('casePick').value = String(caseIdx);
+  $('caseTitle').textContent = `${t('caseOf', { n: c.id, total: CASES.length })} \u2014 ${txt(c.title)}`;
+  $('caseHistory').textContent = txt(c.history);
+  $('caseAutopsy').textContent = txt(c.autopsy);
+  $('casePmi').textContent = txt(c.pmi);
+  $('findingRows').replaceChildren(...c.findings.map((f) => {
+    const value = f.positive ? t('detected')
+      : f.below ? (f.value > 0 ? `< ${num(f.value, 4)} ${f.unit}` : t('belowLoq'))
+        : `${num(f.value, 4)} ${f.unit}`;
+    return el('tr', {},
+      el('th', { scope: 'row' }, f.analyte, f.note ? el('span', { className: 'dim' }, ` \u2014 ${txt(f.note)}`) : ''),
+      el('td', {}, t(`m_${f.matrix}`)),
+      el('td', { className: 'n v' }, value));
+  }));
+  const got = Object.values(done).reduce((a, b) => a + b, 0);
+  const max = CASES.reduce((a, c2) => a + Calc.maxScore(c2), 0);
+  $('caseScore').textContent = Object.keys(done).length ? t('scoreAll', { got: num(got, 0), max: num(max, 0), n: Object.keys(done).length }) : '';
+  showProgress($('caseScore'), CASES.filter((k) => k.id in done).map((k) => [k.title.nl, k.title.en, done[k.id], Calc.maxScore(k)]), true);
+}
+
+// Builds the options of a question. A band question gets its options and its
+// explanation from the reference table, so the two can never drift apart.
+function optionsOf(s) {
+  if (s.kind === 'band') return Calc.bands.map((b) => t(`band_${b}`));
+  if (s.kind === 'mc') return s.options.map(txt);
+  if (s.follow) return s.follow.options.map(txt);
+  return [];
+}
+function answerOf(s) {
+  if (s.kind === 'band') return Calc.bands.indexOf(Calc.band(s.analyte, s.value));
+  return s.answer;
+}
+function questionOf(s) {
+  if (s.kind === 'band') {
+    const r = Calc.ref(s.analyte);
+    return t('bandQ', { drug: s.analyte, value: num(s.value, 4), n: num(r.n, 0) });
+  }
+  return txt(s.q);
+}
+
+function renderQuestion() {
+  const c = kase(), s = step();
+  const total = c.steps.length;
+  $('quiz').hidden = false;
+  $('caseEnd').hidden = true;
+  $('qCount').textContent = t('question', { n: stepIdx + 1, total });
+  $('qText').textContent = questionOf(s);
+  $('qHint').hidden = !s.hint;
+  if (s.hint) $('qHint').textContent = `${t('hint')}: ${txt(s.hint)}`;
+
+  const body = $('qBody');
+  if (s.kind === 'calc' || s.kind === 'ratio') {
+    // a typed number; for a ratio the two concentrations are shown as a reminder
+    const kids = [];
+    if (s.kind === 'ratio') kids.push(el('p', { className: 'dim' }, `${txt(s.label)}: ${num(s.num, 4)} / ${num(s.den, 4)}`));
+    const input = el('input', { type: 'number', step: 'any', id: 'qNum', value: given ?? '' });
+    input.oninput = () => { given = Kit.number(input.value); };
+    kids.push(el('label', { className: 'answer' }, el('span', {}, s.unit || ''), input));
+    body.replaceChildren(...kids);
+  } else {
+    body.replaceChildren(...optionsOf(s).map((label, i) => {
+      const id = `opt${i}`;
+      const radio = el('input', { type: 'radio', name: 'opt', id, value: String(i), checked: given === i });
+      radio.onchange = () => { given = i; };
+      return el('label', { className: 'opt', htmlFor: id }, radio, el('span', {}, label));
+    }));
+  }
+  $('qCheck').hidden = checked;
+  $('qCheck').disabled = false;
+  $('qNext').hidden = !checked;
+  $('qFeedback').hidden = true;
+}
+
+// Why an answer is right, built from the case or from the reference table.
+function explain(s, forFollow) {
+  if (forFollow) return txt(s.follow.why);
+  if (s.kind === 'band') {
+    const r = Calc.ref(s.analyte), b = Calc.band(s.analyte, s.value);
+    return `${t(`bandWhy_${b}`, {
+      drug: s.analyte, value: num(s.value, 4), median: num(r.median, 4),
+      p90: num(r.p90, 4), p975: num(r.p975, 4), fatal: num(r.fatal, 0),
+    })} ${t('bandCare')}`;
+  }
+  return txt(s.why);
+}
+
+function checkAnswer() {
+  const s = step();
+  let ok = false, shown = '', right = '';
+  if (s.kind === 'calc' || s.kind === 'ratio') {
+    ok = Calc.near(given, s.answer, s.tol);
+    shown = given === null || given === undefined ? '\u2014' : num(given, 4);
+    right = num(s.answer, 4);
+  } else {
+    const a = answerOf(s);
+    ok = given === a;
+    shown = given === null ? '\u2014' : optionsOf(s)[given];
+    right = optionsOf(s)[a];
+  }
+  if (ok) points++;
+  answers.push(String(given));
+  checked = true;
+  renderQuestion();
+
+  const box = $('qFeedback');
+  box.hidden = false;
+  box.className = ok ? 'good' : 'bad';
+  const kids = [el('p', { className: 'mark' }, t(ok ? 'correct' : 'wrong'))];
+  if (!ok) kids.push(el('p', {}, el('span', { className: 'dim' }, `${t('yourAnswer')}: `), shown),
+    el('p', {}, el('span', { className: 'dim' }, `${t('rightAnswer')}: `), right));
+  kids.push(el('p', {}, explain(s, false)));
+  if (s.kind === 'band') kids.push(refBlock(s.analyte));
+  box.replaceChildren(...kids);
+
+  // a ratio or calc question with a follow-up: ask it in the same box
+  if (s.follow) {
+    const wrap = el('div', { className: 'follow' }, el('h4', {}, txt(s.follow.q)));
+    s.follow.options.forEach((o, i) => {
+      const id = `fol${i}`;
+      const radio = el('input', { type: 'radio', name: 'fol', id, value: String(i) });
+      radio.onchange = () => { given = i; $('qCheck').hidden = false; };
+      wrap.append(el('label', { className: 'opt', htmlFor: id }, radio, el('span', {}, txt(o))));
+    });
+    box.append(wrap);
+    given = null;
+    checked = false;
+    $('qCheck').hidden = true;   // appears once an option is picked
+    $('qNext').hidden = true;
+    step().follow.asked = true;
+  }
+}
+
+function checkFollow() {
+  const s = step(), f = s.follow;
+  const ok = given === f.answer;
+  if (ok) points++;
+  answers.push(`f${given}`);
+  const box = $('qFeedback');
+  box.querySelector('.follow').replaceChildren(
+    el('h4', {}, txt(f.q)),
+    el('p', { className: `mark ${ok ? 'good' : 'bad'}` }, t(ok ? 'correct' : 'wrong')),
+    ok ? '' : el('p', {}, el('span', { className: 'dim' }, `${t('rightAnswer')}: `), txt(f.options[f.answer])),
+    el('p', {}, txt(f.why)));
+  f.answered = true;
+  checked = true;
+  $('qCheck').hidden = true;
+  $('qNext').hidden = false;
+}
+
+function refBlock(drug) {
+  const r = Calc.ref(drug);
+  if (!r) return '';
+  const cells = [['n', num(r.n, 0)], ['mediaan', num(r.median, 4)], ['p90', num(r.p90, 4)],
+    ['p95', num(r.p95, 4)], ['p97,5', num(r.p975, 4)], [t('refTher'), r.ther], [t('refFatal'), `${num(r.fatal, 0)}%`]];
+  return el('div', { className: 'refbox' },
+    el('h4', {}, t('refFor', { drug })),
+    el('dl', {}, ...cells.flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, String(v))])));
+}
+
+function nextStep() {
+  const c = kase();
+  if (stepIdx + 1 < c.steps.length) {
+    stepIdx++;
+    given = null;
+    checked = false;
+    render();
+    return;
+  }
+  done = { ...done, [c.id]: Math.max(done[c.id] || 0, points) };
+  remember('done', done);
+  $('quiz').hidden = true;
+  $('caseEnd').hidden = false;
+  $('endScore').textContent = t('score', { got: num(points, 0), max: num(Calc.maxScore(c), 0) });
+  $('endCode').textContent = Calc.code(c.id, answers);
+  $('endLesson').textContent = txt(c.lesson);
+  $('endSources').replaceChildren(...c.sources.map((k) => el('li', {},
+    SOURCES[k].cite, ' ', el('span', { className: 'dim' }, `doi:${SOURCES[k].doi}`))));
+  $('endNext').hidden = caseIdx + 1 >= CASES.length;
+  renderDossier();
+}
+
+// ---------------------------------------------------------------- calculators
+function renderCalc() {
+  const meas = Kit.number($('hMeas').value), hrs = Kit.number($('hTime').value), half = Kit.number($('hHalf').value);
+  const back = Calc.backCalculate(meas, hrs, half);
+  $('hOut').textContent = back ? num(back.start, back.start >= 100 ? 0 : 3) : '\u2014';
+  $('hHalves').textContent = back ? `(${num(back.halves, 1)} ${t('halves')})` : '';
+  drawCurve(back, meas, hrs, half);
+  $('hWarn').replaceChildren(...TEXT[lang].halfWarnings.map((w) => el('li', {}, w)));
+
+  const cp = Calc.ratio(Kit.number($('rHeart').value), Kit.number($('rFem').value));
+  const lp = Calc.ratio(Kit.number($('rLiver').value), Kit.number($('rFem').value));
+  $('rCp').textContent = cp === null ? '\u2014' : num(cp, 2);
+  $('rCpWhy').textContent = cp === null ? '' : t(Calc.readCp(cp));
+  $('rLp').textContent = lp === null ? '\u2014' : num(lp, 1);
+  $('rLpWhy').textContent = lp === null ? '' : t(Calc.readLp(lp));
+
+  const out = Calc.convert(Kit.number($('uVal').value), $('uFrom').value, $('uTo').value);
+  $('uOut').textContent = out === null ? '\u2014' : `${num(out, 6)} ${$('uTo').value}`;
+}
+
+// A small picture of the decay, drawn backwards from the measured point.
+function drawCurve(back, meas, hrs, half) {
+  const box = $('hCurve');
+  if (!back || back.start <= 0 || !isFinite(back.start)) return box.replaceChildren();
+  const w = 560, h = 160, pad = 4;
+  const span = Math.max(hrs, half * 3);
+  const pts = [];
+  for (let i = 0; i <= 80; i++) {
+    const tt = (span * i) / 80;
+    const y = Calc.decay(back.start, tt, half);
+    pts.push([pad + (tt / span) * (w - 2 * pad), h - pad - (y / back.start) * (h - 2 * pad)]);
+  }
+  const path = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
+  const mx = pad + (hrs / span) * (w - 2 * pad);
+  const my = h - pad - (meas / back.start) * (h - 2 * pad);
+  box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${t('backCalc')}">
+    <path d="${path}" fill="none" stroke="currentColor" stroke-width="2"/>
+    <line x1="${mx.toFixed(1)}" y1="${pad}" x2="${mx.toFixed(1)}" y2="${h - pad}" stroke="currentColor" stroke-dasharray="3 3" opacity=".4"/>
+    <circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="4" fill="currentColor"/>
+  </svg>`;
+}
+
+// ---------------------------------------------------------------- reference
+function renderRef() {
+  $('refTitle').textContent = t('tabRef');
+  $('refIntro').textContent = SOURCES.launiainen2014.cite + ` doi:${SOURCES.launiainen2014.doi}`;
+  $('refCare').textContent = txt(SOURCES.launiainen2014.use);
+  $('thMedian').textContent = t('refMedian');
+  $('thTher').textContent = t('refTher');
+  $('thFatal').textContent = t('refFatal');
+  $('thRel').textContent = t('refRel');
+  const find = $('refFind').value.trim().toLowerCase();
+  const rows = REF.filter((r) => !find || r.drug.toLowerCase().includes(find));
+  $('refRows').replaceChildren(...rows.map((r) => el('tr', {},
+    el('th', { scope: 'row' }, r.drug),
+    ...[num(r.n, 0), r.loq, num(r.median, 4), num(r.p90, 4), num(r.p95, 4), num(r.p975, 4), r.ther, `${num(r.fatal, 0)}%`, num(r.rel, 2)]
+      .map((v) => el('td', { className: 'n' }, String(v))))));
+}
+
+// ---------------------------------------------------------------- notes and sources
+function renderNotes() {
+  $('notes').replaceChildren(...[1, 2, 3, 4, 5, 6].flatMap((i) => [el('h3', {}, t(`n${i}h`)), el('p', {}, t(`n${i}`))]));
+  $('sourceList').replaceChildren(...Object.values(SOURCES).map((s) => el('li', {},
+    el('p', {}, s.cite),
+    el('p', {}, el('a', { href: `https://doi.org/${s.doi}`, target: '_blank', rel: 'noreferrer' }, `doi:${s.doi}`),
+      s.licence ? el('span', { className: 'dim' }, ` \u2014 ${t('licence')}: ${s.licence}`) : ''),
+    el('p', { className: 'dim' }, `${t('usedFor')}: ${txt(s.use)}`))));
+}
+
+// ---------------------------------------------------------------- one render
+function render() { // called at the start, after a change of language and after every answer
+  showPane();
+  $('casePick').replaceChildren(...CASES.map((c, i) => el('option', { value: String(i) }, `${c.id}. ${txt(c.title)}`)));
+  $('uFrom').replaceChildren(...Object.keys(Calc.units).map((u) => el('option', { value: u, selected: u === ($('uFrom').value || 'mg/L') }, u)));
+  $('uTo').replaceChildren(...Object.keys(Calc.units).map((u) => el('option', { value: u, selected: u === ($('uTo').value || 'ng/mL') }, u)));
+  renderDossier();
+  if ($('caseEnd').hidden) renderQuestion();
+  renderCalc();
+  renderRef();
+  renderNotes();
+}
+
+// ---------------------------------------------------------------- wiring
+for (const b of document.querySelectorAll('.tab')) b.onclick = () => { pane = b.dataset.pane; remember('pane', pane); showPane(); };
+$('casePick').onchange = () => startCase(Number($('casePick').value));
+$('qCheck').onclick = () => { if (step().follow && step().follow.asked && !step().follow.answered) checkFollow(); else checkAnswer(); };
+$('qNext').onclick = nextStep;
+$('endNext').onclick = () => startCase(Math.min(caseIdx + 1, CASES.length - 1));
+$('endAgain').onclick = () => startCase(caseIdx);
+for (const id of ['hMeas', 'hTime', 'hHalf', 'rHeart', 'rFem', 'rLiver', 'uVal']) $(id).oninput = renderCalc;
+for (const id of ['uFrom', 'uTo']) $(id).onchange = renderCalc;
+$('refFind').oninput = renderRef;
+start();
+</script>
+</body>
+</html>
